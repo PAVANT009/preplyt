@@ -1,5 +1,5 @@
 import { CalendarDays, Clock, Copy, ListCheck, MoveRight, Plus } from 'lucide-react'
-import profile from 'public/logo192.png'
+import profile from '/logo192.png?url'
 
 export default function Previous() {
   return (
