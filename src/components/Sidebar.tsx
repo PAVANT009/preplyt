@@ -2,7 +2,7 @@ import { CalendarDays, Home, LayoutDashboard, Settings, SidebarIcon } from "luci
 import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarSeparator } from "./ui/sidebar";
 import { Link } from "@tanstack/react-router";
 
-export  const SidebarMain  = () => (
+export const SidebarMain = () => (
     <Sidebar collapsible="icon" variant="inset">
         <SidebarHeader className="gap-3 p-4">
           <div className="flex items-center gap-3 rounded-2xl border border-sidebar-border bg-sidebar-accent/40 px-3 py-3">
@@ -72,11 +72,11 @@ export  const SidebarMain  = () => (
           </SidebarGroup>
         </SidebarContent>
 
-        <SidebarFooter className="p-4">
+        <SidebarFooter className="p-4 group-data-[state=collapsed]:hidden">
           <div className="rounded-xl border border-sidebar-border bg-sidebar-accent/40 p-3 text-xs text-sidebar-foreground/70">
             Press <span className="font-semibold">Ctrl/Cmd + B</span> to toggle
             the sidebar.
           </div>
         </SidebarFooter>
-        </Sidebar>
-) 
+      </Sidebar>
+)
