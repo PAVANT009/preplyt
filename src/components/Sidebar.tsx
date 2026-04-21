@@ -29,7 +29,7 @@ export const SidebarMain = () => (
               <SidebarMenu>
                 <SidebarMenuItem>
                   <SidebarMenuButton asChild isActive tooltip="Home">
-                    <Link to="/" className="flex items-center gap-2">
+                    <Link to="/Home" className="flex items-center gap-2">
                       <Home />
                       <span>Home</span>
                     </Link>
