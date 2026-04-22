@@ -1,7 +1,11 @@
 import { CalendarDays, Clock, Copy, ListCheck, MoveRight, Plus } from 'lucide-react'
+import { useNavigate } from '@tanstack/react-router'
 import profile from '/logo192.png?url'
 
 export default function Previous() {
+  const navigate = useNavigate()
+  const sessionId = 'full-stack-developer'
+
   return (
     <div className='mt-2.5'> 
       <div className='w-full flex flex-row justify-between items-center'>
@@ -52,10 +56,19 @@ export default function Previous() {
             </div>
             {/* open and copy & Send */}
             <div className='mt-2.5 flex flex-row justify-between items-center'>
-                <div className='flex bg-foreground border border-border rounded-md text-background items-center justify-center w-22 py-0.5 gap-1'>
+                <button
+                  type="button"
+                  onClick={() =>
+                    navigate({
+                      to: "/session/$id",
+                      params: { id: sessionId },
+                    })
+                  }
+                  className='flex bg-foreground border border-border rounded-md text-background items-center justify-center w-22 py-0.5 gap-1'
+                >
                     <span className='mb-1'>Open</span>
                     <MoveRight/>
-                </div>
+                </button>
 
                 <div className='flex bg-gray-500/10 border border-border rounded-md text-foreground/80 items-center justify-center w-22 py-2 gap-1'>
                     <Copy className='size-5'/>

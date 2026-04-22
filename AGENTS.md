@@ -5,3 +5,5 @@ When working on Convex code, **always read `convex/_generated/ai/guidelines.md` 
 
 Convex agent skills for common tasks can be installed by running `npx convex ai-files install`.
 <!-- convex-ai-end -->
+
+Do not run `npm run`, `npm test`, `npm build`, or similar package manager scripts unless the user explicitly asks you to do so. If verification is needed, ask the user to run it and share the result.

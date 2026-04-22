@@ -1,82 +1,124 @@
-import { CalendarDays, Home, LayoutDashboard, Settings, SidebarIcon } from "lucide-react";
-import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarSeparator } from "./ui/sidebar";
-import { Link } from "@tanstack/react-router";
+import { Calendar, CalendarDays, CreditCard, LayoutDashboard, List, Settings, SidebarIcon } from "lucide-react"
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarSeparator,
+} from "./ui/sidebar"
+import { Link, useLocation } from "@tanstack/react-router"
+import type { ReactNode } from "react"
 
 export const SidebarMain = () => (
-    <Sidebar collapsible="icon" variant="inset">
-        <SidebarHeader className="gap-3 p-4">
-          <div className="flex items-center gap-3 rounded-2xl border border-sidebar-border bg-sidebar-accent/40 px-3 py-3">
-            <div className="grid size-10 place-items-center rounded-xl bg-primary text-primary-foreground">
-              <SidebarIcon className="size-5" />
-            </div>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-sidebar-foreground">
-                Trackify
-              </p>
-              <p className="truncate text-xs text-sidebar-foreground/65">
-                Interview dashboard
-              </p>
-            </div>
-          </div>
-        </SidebarHeader>
+  <Sidebar collapsible="icon" variant="inset">
+    <SidebarHeader className="gap-3 p-4 group-data-[collapsible=icon]:p-1 group-data-[collapsible=icon]:mb-6">
+      <div className="flex items-center gap-3 rounded-2xl border border-sidebar-border bg-sidebar-accent/40 px-3 py-3 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:px-1 group-data-[collapsible=icon]:py-1">
+        <div className="grid size-10 place-items-center rounded-xl bg-primary text-primary-foreground">
+          <SidebarIcon className="size-5" />
+        </div>
+        <div className="min-w-0 group-data-[collapsible=icon]:hidden">
+          <p className="truncate text-sm font-semibold text-sidebar-foreground">Trackify</p>
+          <p className="truncate text-xs text-sidebar-foreground/65">Interview dashboard</p>
+        </div>
+      </div>
+    </SidebarHeader>
 
-        <SidebarSeparator />
+    <SidebarSeparator />
 
-        <SidebarContent>
-          <SidebarGroup>
-            <SidebarGroupLabel>Main</SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                <SidebarMenuItem>
-                  <SidebarMenuButton asChild isActive tooltip="Home">
-                    <Link to="/Home" className="flex items-center gap-2">
-                      <Home />
-                      <span>Home</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                  <SidebarMenuButton asChild tooltip="About">
-                    <Link to="/about" className="flex items-center gap-2">
-                      <LayoutDashboard />
-                      <span>About</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
+    <SidebarContent>
+      <SidebarGroup>
+        <SidebarGroupLabel>Main</SidebarGroupLabel>
+        <SidebarGroupContent>
+          <SidebarMenu className="gap-2">
+            <SidebarNavItem to="/" label="Dashboard" tooltip="Dashboard" icon={<LayoutDashboard />} />
+            <SidebarNavItem
+              to="/about"
+              label="Schedule Interview"
+              tooltip="Schedule Interview"
+              icon={<Calendar />}
+            />
+            <SidebarNavItem
+              to="/"
+              label="All Interviews"
+              tooltip="All Interviews"
+              icon={<List />}
+              active={false}
+            />
+            <SidebarNavItem label="Billing" tooltip="Billing" icon={<CreditCard />} to="/billing" />
+            <SidebarNavItem label="Settings" tooltip="Settings" icon={<Settings />} to="/settings" />
+          </SidebarMenu>
+        </SidebarGroupContent>
+      </SidebarGroup>
 
-          <SidebarGroup>
-            <SidebarGroupLabel>Quick links</SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                <SidebarMenuItem>
-                  <SidebarMenuButton asChild tooltip="Recent sessions">
-                    <a href="#previous" className="flex items-center gap-2">
-                      <CalendarDays />
-                      <span>Recent sessions</span>
-                    </a>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                  <SidebarMenuButton asChild tooltip="Settings">
-                    <button type="button" className="flex items-center gap-2">
-                      <Settings />
-                      <span>Settings</span>
-                    </button>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        </SidebarContent>
+      <SidebarSeparator />
 
-        <SidebarFooter className="p-4 group-data-[state=collapsed]:hidden">
-          <div className="rounded-xl border border-sidebar-border bg-sidebar-accent/40 p-3 text-xs text-sidebar-foreground/70">
-            Press <span className="font-semibold">Ctrl/Cmd + B</span> to toggle
-            the sidebar.
-          </div>
-        </SidebarFooter>
-      </Sidebar>
+      <SidebarGroup>
+        <SidebarGroupLabel>Recent</SidebarGroupLabel>
+        <SidebarGroupContent>
+          <SidebarMenu className="gap-2">
+            <SidebarNavItem
+              href="#previous"
+              label="Recent sessions"
+              tooltip="Recent sessions"
+              icon={<CalendarDays />}
+            />
+          </SidebarMenu>
+        </SidebarGroupContent>
+      </SidebarGroup>
+    </SidebarContent>
+
+    <SidebarFooter className="p-4 group-data-[state=collapsed]:hidden">
+      <div className="rounded-xl border border-sidebar-border bg-sidebar-accent/40 p-3 text-xs text-sidebar-foreground/70">
+        Press <span className="font-semibold">Ctrl/Cmd + B</span> to toggle the sidebar.
+      </div>
+    </SidebarFooter>
+  </Sidebar>
 )
+
+type SidebarNavItemProps = {
+  label: string
+  tooltip: string
+  icon: ReactNode
+  to?: "/" | "/about"
+  href?: string
+  onClick?: () => void
+  active?: boolean
+}
+
+function SidebarNavItem({ to, href, label, tooltip, icon, onClick, active }: SidebarNavItemProps) {
+  const { pathname } = useLocation()
+  const isActive = to ? active ?? pathname === to : false
+
+  return (
+    <SidebarMenuItem>
+      {to ? (
+        <SidebarMenuButton asChild isActive={isActive} tooltip={tooltip}>
+          <Link to={to} className="flex items-center gap-2">
+            {icon}
+            <span>{label}</span>
+          </Link>
+        </SidebarMenuButton>
+      ) : href ? (
+        <SidebarMenuButton asChild tooltip={tooltip}>
+          <a href={href} className="flex items-center gap-2">
+            {icon}
+            <span>{label}</span>
+          </a>
+        </SidebarMenuButton>
+      ) : (
+        <SidebarMenuButton asChild tooltip={tooltip}>
+          <button type="button" onClick={onClick} className="flex items-center gap-2">
+            {icon}
+            <span>{label}</span>
+          </button>
+        </SidebarMenuButton>
+      )}
+    </SidebarMenuItem>
+  )
+}
