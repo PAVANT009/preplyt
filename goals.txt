@@ -1,0 +1,24 @@
+Interview interaction app workflow
+
+Use TanStack Start for the app shell, SSR, and server routes.
+Use Convex for state, interview sessions, transcripts, PDF storage, and realtime updates.
+Use getstream.io for the live voice call and participant/session transport.
+
+Workflow:
+1. User uploads a PDF from the UI.
+2. TanStack Start calls a Convex mutation to create an upload URL.
+3. Browser uploads the PDF to Convex storage.
+4. Convex stores the storageId and session metadata.
+5. Convex action extracts text from the PDF and prepares the interview plan.
+6. Convex creates the interview session record.
+7. TanStack Start requests a short-lived Stream token when the call starts.
+8. Frontend joins the Stream voice call.
+9. Agent joins the same call as a bot participant.
+10. Stream handles mic, audio, and call state.
+11. Convex stores transcript, scoring, progress, and summary data.
+12. After the call, Convex saves the final report and feedback.
+
+Good separation of responsibilities:
+- TanStack Start: UI and server endpoints
+- Convex: database, file storage, realtime state, and interview logic
+- Stream: live audio call infrastructure

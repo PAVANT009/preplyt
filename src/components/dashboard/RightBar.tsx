@@ -1,8 +1,10 @@
 import { BadgeCheckIcon } from "lucide-react"
 import { useEffect, useState, type FormEvent } from "react"
 import { useMutation } from "convex/react"
+import { useServerFn } from "@tanstack/react-start"
 
 import { api } from "convex/_generated/api"
+import { extractPdfText } from "@/lib/extractPdfText"
 import { Badge } from "../ui/badge"
 import { Button } from "../ui/button"
 import {
@@ -16,8 +18,14 @@ import {
 import { Input } from "../ui/input"
 import { Textarea } from "../ui/textarea"
 import { useNavigate } from "@tanstack/react-router"
+import type { Id } from "convex/_generated/dataModel"
 
-export function Rightbar({ open, setOpen }) {
+type RightbarProps = {
+  open: boolean
+  setOpen: (open: boolean) => void
+}
+
+export function Rightbar({ open, setOpen }: RightbarProps) {
   const [container, setContainer] = useState<HTMLElement | null>(null)
   const [sessionName, setSessionName] = useState("")
   const [prompt, setPrompt] = useState("")
@@ -27,6 +35,10 @@ export function Rightbar({ open, setOpen }) {
   const navigate = useNavigate()
   const generateUploadUrl = useMutation(api.tasks.generateUploadUrl)
   const createSession = useMutation(api.tasks.createSession)
+  const changeStateExtractedContent = useMutation(api.tasks.changeStateExtractedContent)
+  const updateSessionText = useMutation(api.tasks.updateSessionText)
+  const extractPdfTextFn = useServerFn(extractPdfText)
+  const [ stateOfFile,setStateOfFile ]= useState<"pending"|"processing"|"completed"|"failed">("pending")
 
   useEffect(() => {
     setContainer(document.body)
@@ -72,12 +84,43 @@ export function Rightbar({ open, setOpen }) {
       const { storageId } = (await uploadResponse.json()) as {
         storageId: string
       }
-
       const sessionId = await createSession({
         sessionName: sessionName.trim(),
         prompt: prompt.trim(),
-        fileId: storageId,
+        fileId: storageId as Id<"_storage">, 
       })
+
+
+      await changeStateExtractedContent({
+        sessionId:sessionId,
+        status:"processing"
+      }) 
+      setStateOfFile("processing")
+      let extractedContent: string | undefined
+      try {
+        const formData = new FormData()
+        formData.append("file", file)
+        const parsed = await extractPdfTextFn({ data: formData })
+        extractedContent = parsed.text
+        await changeStateExtractedContent({
+          sessionId:sessionId,
+          status:"completed"
+        })
+        setStateOfFile("completed")
+        await updateSessionText({
+          sessionId:sessionId,
+          text:extractedContent 
+        })
+      } catch (parseError) {
+        console.warn("PDF parsing failed:", parseError)
+        await changeStateExtractedContent({
+          sessionId:sessionId,
+          status:"failed"
+        })
+        setStateOfFile("failed")
+      }
+
+      
 
       navigate({
         to:"/session/$id",
@@ -148,6 +191,17 @@ export function Rightbar({ open, setOpen }) {
               <p className="text-xs text-muted-foreground">{file.name}</p>
             ) : null}
           </div>
+          {
+      stateOfFile === "pending"
+      ? "....."
+      : stateOfFile === "processing"
+      ? "Processing..."
+      : stateOfFile === "completed"
+      ? "Done ✅"
+      : stateOfFile === "failed"
+      ? "Failed ❌"
+      : "Unknown"
+  }
 
           {error ? <p className="text-sm text-destructive">{error}</p> : null}
 

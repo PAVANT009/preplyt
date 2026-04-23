@@ -1,0 +1,113 @@
+NVIM WORKFLOW
+
+Core movement
+- `h` `j` `k` `l` - move left, down, up, right
+- `w` - next word
+- `b` - previous word
+- `e` - end of word
+- `gg` - top of file
+- `G` - bottom of file
+- `0` - start of line
+- `$` - end of line
+- `{` / `}` - previous / next paragraph
+- `Ctrl+u` - half-page up
+- `Ctrl+d` - half-page down
+
+Search
+- `/word` - search forward in current file
+- `?word` - search backward in current file
+- `n` - next match
+- `N` - previous match
+- `*` - search the word under cursor forward
+- `#` - search the word under cursor backward
+- `:noh` - clear search highlight
+- `:Telescope live_grep` - search text in project
+
+File and buffer workflow
+- `:e file` - open a file
+- `:w` - save file
+- `:q` - quit
+- `:wq` - save and quit
+- `:q!` - quit without saving
+- `:bn` - next buffer
+- `:bp` - previous buffer
+- `Tab` - next buffer, based on your mapping
+- `Shift+Tab` - previous buffer, based on your mapping
+
+Your custom keymaps from `init.lua`
+- `Space` - leader key
+- `Ctrl+b` - toggle `nvim-tree`
+- `Ctrl+p` - `Telescope find_files`
+- `Space fg` - `Telescope live_grep`
+- `Space f` - format current buffer with LSP
+- `Space ca` - code actions
+- `Ctrl+.` - code actions
+- `Ctrl+Space` - show completion suggestions in insert mode
+- `Enter` - confirm completion in insert mode
+
+Editing
+- `i` - insert before cursor
+- `I` - insert at line start
+- `a` - append after cursor
+- `A` - append at line end
+- `o` - open line below
+- `O` - open line above
+- `x` - delete character
+- `dd` - delete line
+- `dw` - delete word
+- `yy` - yank line
+- `p` - paste after cursor
+- `P` - paste before cursor
+- `u` - undo
+- `Ctrl+r` - redo
+- `.` - repeat last change
+
+Visual mode
+- `v` - character visual mode
+- `V` - line visual mode
+- `Ctrl+v` - block visual mode
+- `y` - yank selection
+- `d` - delete selection
+- `>` - indent selection
+- `<` - unindent selection
+
+LSP / coding workflow
+- `K` - hover docs
+- `gd` - go to definition
+- `gD` - go to declaration
+- `gr` - references
+- `gi` - implementation
+- `Space ca` - code action
+- `Space f` - format
+- `Ctrl+.` - quick code action
+
+Telescope
+- `Ctrl+p` - file picker
+- `Space fg` - project search
+- `:Telescope buffers` - list open buffers
+- `:Telescope help_tags` - search help
+
+Tree / git
+- `Ctrl+b` - open or close file tree
+- `:NvimTreeToggle` - toggle tree manually
+- `:Gitsigns toggle_current_line_blame` - show blame on current line
+
+Useful commands
+- `:echo $MYVIMRC` - show config path
+- `:e $MYVIMRC` - open config
+- `:source $MYVIMRC` - reload config
+- `:set number?` - show current setting
+- `:set relativenumber?` - show current setting
+
+Insert mode extras
+- `Ctrl+n` - next completion item in some setups
+- `Ctrl+p` - previous completion item in some setups
+- `Ctrl+h` - backspace
+- `Ctrl+w` - delete previous word
+
+Notes
+- Your config uses `tokyonight`
+- Your completion is powered by `nvim-cmp`
+- Your LSP servers are `ts_ls` and `tailwindcss`
+- Your file tree is `nvim-tree`
+- Your fuzzy finder is `telescope`
