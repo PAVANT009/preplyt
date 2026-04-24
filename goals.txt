@@ -22,3 +22,10 @@ Good separation of responsibilities:
 - TanStack Start: UI and server endpoints
 - Convex: database, file storage, realtime state, and interview logic
 - Stream: live audio call infrastructure
+
+Current voice chat MVP:
+- Use the session `prompt` plus `extractedContent` as the assistant context.
+- Use TanStack Start server functions to call the OpenAI Responses API.
+- Use browser speech recognition for mic input and browser speech synthesis for spoken output.
+- Keep the chat transcript visible on the session page.
+- Treat this as the first working voice-chat layer before moving to full Realtime WebRTC.
