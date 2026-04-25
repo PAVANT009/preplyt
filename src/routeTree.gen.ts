@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
+import { Route as StreamWebhookRouteImport } from './routes/stream.webhook'
 import { Route as AppSettingsRouteImport } from './routes/_app.settings'
 import { Route as AppBillingRouteImport } from './routes/_app.billing'
 import { Route as AppAboutRouteImport } from './routes/_app.about'
@@ -25,6 +26,11 @@ const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AppRoute,
+} as any)
+const StreamWebhookRoute = StreamWebhookRouteImport.update({
+  id: '/stream/webhook',
+  path: '/stream/webhook',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AppSettingsRoute = AppSettingsRouteImport.update({
   id: '/settings',
@@ -58,6 +64,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AppAboutRoute
   '/billing': typeof AppBillingRoute
   '/settings': typeof AppSettingsRoute
+  '/stream/webhook': typeof StreamWebhookRoute
   '/dashboard/create-interview': typeof AppDashboardCreateInterviewRoute
   '/session/$id': typeof AppSessionIdRoute
 }
@@ -65,6 +72,7 @@ export interface FileRoutesByTo {
   '/about': typeof AppAboutRoute
   '/billing': typeof AppBillingRoute
   '/settings': typeof AppSettingsRoute
+  '/stream/webhook': typeof StreamWebhookRoute
   '/': typeof AppIndexRoute
   '/dashboard/create-interview': typeof AppDashboardCreateInterviewRoute
   '/session/$id': typeof AppSessionIdRoute
@@ -75,6 +83,7 @@ export interface FileRoutesById {
   '/_app/about': typeof AppAboutRoute
   '/_app/billing': typeof AppBillingRoute
   '/_app/settings': typeof AppSettingsRoute
+  '/stream/webhook': typeof StreamWebhookRoute
   '/_app/': typeof AppIndexRoute
   '/_app/dashboard/create-interview': typeof AppDashboardCreateInterviewRoute
   '/_app/session/$id': typeof AppSessionIdRoute
@@ -86,6 +95,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/billing'
     | '/settings'
+    | '/stream/webhook'
     | '/dashboard/create-interview'
     | '/session/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -93,6 +103,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/billing'
     | '/settings'
+    | '/stream/webhook'
     | '/'
     | '/dashboard/create-interview'
     | '/session/$id'
@@ -102,6 +113,7 @@ export interface FileRouteTypes {
     | '/_app/about'
     | '/_app/billing'
     | '/_app/settings'
+    | '/stream/webhook'
     | '/_app/'
     | '/_app/dashboard/create-interview'
     | '/_app/session/$id'
@@ -109,6 +121,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
+  StreamWebhookRoute: typeof StreamWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -126,6 +139,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/stream/webhook': {
+      id: '/stream/webhook'
+      path: '/stream/webhook'
+      fullPath: '/stream/webhook'
+      preLoaderRoute: typeof StreamWebhookRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_app/settings': {
       id: '/_app/settings'
@@ -187,6 +207,7 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
+  StreamWebhookRoute: StreamWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

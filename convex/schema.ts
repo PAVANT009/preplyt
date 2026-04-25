@@ -6,10 +6,19 @@ export default defineSchema({
     sessionName: v.string(),
     prompt: v.string(),
     fileId: v.id("_storage"),
+    streamCallType: v.optional(v.string()),
+    streamCallId: v.optional(v.string()),
+    streamCallCid: v.optional(v.string()),
+    streamRecordingStatus: v.optional(v.union(v.literal("pending"), v.literal("recording"), v.literal("ready"), v.literal("failed"))),
+    streamRecordingUrl: v.optional(v.string()),
+    streamRecordingFilename: v.optional(v.string()),
+    streamRecordingType: v.optional(v.string()),
+    streamRecordingEgressId: v.optional(v.string()),
     
     extractedContent: v.optional(v.string()),
     
     // Optional: track the status of your processing
     status: v.optional(v.union(v.literal("pending"), v.literal("processing"), v.literal("completed"), v.literal("failed"))),
-  }),
+  })
+    .index("by_streamCallCid", ["streamCallCid"]),
 })
