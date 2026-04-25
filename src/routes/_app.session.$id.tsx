@@ -3,15 +3,25 @@ import { useQuery } from "convex/react"
 import { createFileRoute } from "@tanstack/react-router"
 import { useServerFn } from "@tanstack/react-start"
 import type { Id } from "convex/_generated/dataModel"
+import { LoaderIcon } from "lucide-react"
 import "@stream-io/video-react-sdk/dist/css/styles.css"
-import { StreamCall, StreamVideo, StreamVideoClient, SpeakerLayout, CallControls } from "@stream-io/video-react-sdk"
+import {
+  CallingState,
+  SpeakerLayout,
+  StreamCall,
+  StreamTheme,
+  StreamVideo,
+  StreamVideoClient,
+} from "@stream-io/video-react-sdk"
 
 import { api } from "convex/_generated/api"
+import { Button } from "@/components/ui/button"
 import {
   prepareStreamVoiceSession,
   startStreamVoiceAssistant,
   stopStreamVoiceAssistant,
 } from "@/lib/streamVoice"
+import type { Call } from "@stream-io/video-react-sdk"
 
 type StreamCredentials = {
   apiKey: string
@@ -26,11 +36,119 @@ type VisitorProfile = {
   name: string
 }
 
+type SessionStage = "lobby" | "call" | "ended"
+
 const VISITOR_KEY = "preplyt.stream.visitor"
 
 export const Route = createFileRoute("/_app/session/$id")({
   component: SessionRoute,
 })
+
+function CallLobby({
+  meetingName,
+  callId,
+  isJoining,
+  onJoin,
+}: {
+  meetingName: string
+  callId: string
+  isJoining: boolean
+  onJoin: () => void
+}) {
+  return (
+    <div className="grid min-h-[420px] place-items-center rounded-2xl border border-border bg-card/95 p-6 text-center shadow-sm">
+      <div className="max-w-md">
+        <p className="text-sm font-medium text-muted-foreground">Ready to join</p>
+        <h2 className="mt-2 text-2xl font-semibold text-card-foreground">{meetingName}</h2>
+        <p className="mt-3 text-sm leading-6 text-muted-foreground">
+          Join the room to start the live voice conversation with the assistant.
+        </p>
+
+        <div className="mt-6 rounded-2xl border border-border bg-muted/40 p-4 text-left">
+          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            Room
+          </p>
+          <p className="mt-1 break-all text-sm text-card-foreground">{callId}</p>
+        </div>
+
+        <div className="mt-6 flex justify-center">
+          <Button
+            type="button"
+            onClick={onJoin}
+            disabled={isJoining}
+            className="min-w-36 shadow-sm"
+          >
+            {isJoining ? <LoaderIcon className="mr-2 size-4 animate-spin" /> : null}
+            {isJoining ? "Joining..." : "Join meeting"}
+          </Button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function CallActive({
+  meetingName,
+  onLeave,
+  callState,
+}: {
+  meetingName: string
+  onLeave: () => void
+  callState: CallingState
+}) {
+  const statusLabel =
+    callState === CallingState.RECONNECTING
+      ? "Reconnecting..."
+      : callState === CallingState.JOINING
+        ? "Joining..."
+        : "Connected"
+
+  return (
+    <div className="space-y-4">
+      <div className="rounded-2xl border border-border bg-muted/60 p-4">
+        <p className="text-sm font-medium text-muted-foreground">Meeting</p>
+        <p className="mt-1 text-lg font-semibold text-card-foreground">{meetingName}</p>
+        <p className="mt-2 text-sm text-muted-foreground">
+          {statusLabel}. The assistant is in the room and ready to respond.
+        </p>
+      </div>
+
+      <div className="rounded-3xl border border-border bg-card p-3 shadow-sm">
+        <SpeakerLayout participantsBarPosition="right" participantsBarLimit={3} />
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-muted/60 p-3">
+        <p className="text-sm text-muted-foreground">
+          Use the button to leave the meeting and stop the assistant.
+        </p>
+        <Button type="button" variant="destructive" onClick={onLeave}>
+          Leave meeting
+        </Button>
+      </div>
+    </div>
+  )
+}
+
+function CallEnded({ onRejoin }: { onRejoin: () => void }) {
+  return (
+    <div className="grid min-h-[420px] place-items-center rounded-2xl border border-border bg-card/95 p-6 text-center shadow-sm">
+      <div className="max-w-md">
+        <p className="text-sm font-medium text-muted-foreground">Meeting ended</p>
+        <h2 className="mt-2 text-2xl font-semibold text-card-foreground">
+          You left the room
+        </h2>
+        <p className="mt-3 text-sm leading-6 text-muted-foreground">
+          You can rejoin the same room if you want to continue the voice session.
+        </p>
+        <div className="mt-6 flex justify-center">
+          <Button type="button" variant="outline" onClick={onRejoin}>
+            Rejoin meeting
+          </Button>
+        </div>
+      </div>
+    </div>
+  )
+}
 
 function SessionRoute() {
   const { id } = Route.useParams()
@@ -46,9 +164,10 @@ function SessionRoute() {
   const [client, setClient] = useState<StreamVideoClient | null>(null)
   const [joinError, setJoinError] = useState<string | null>(null)
   const [isJoining, setIsJoining] = useState(false)
-  const [isJoined, setIsJoined] = useState(false)
+  const [stage, setStage] = useState<SessionStage>("lobby")
   const assistantStartedRef = useRef(false)
   const isLeavingRef = useRef(false)
+  const callRef = useRef<Call | null>(null)
 
   useEffect(() => {
     const stored = window.localStorage.getItem(VISITOR_KEY)
@@ -155,26 +274,24 @@ function SessionRoute() {
   }, [client, credentials])
 
   useEffect(() => {
-    if (!call || !credentials) {
+    callRef.current = call
+  }, [call])
+
+  const handleJoin = async () => {
+    if (!call) {
+      setJoinError("Call is not ready yet.")
       return
     }
 
-    let cancelled = false
-    isLeavingRef.current = false
+    const state = call.state.callingState
+    if (state === CallingState.JOINING || state === CallingState.RECONNECTING) {
+      setStage("call")
+      return
+    }
 
-    void (async () => {
-      setIsJoining(true)
-      setJoinError(null)
-
+    if (state === CallingState.JOINED) {
+      setStage("call")
       try {
-        await call.getOrCreate()
-        await call.join()
-        if (cancelled) {
-          return
-        }
-
-        setIsJoined(true)
-
         if (!assistantStartedRef.current) {
           await startAssistantFn({
             data: { sessionId: id },
@@ -182,28 +299,71 @@ function SessionRoute() {
           assistantStartedRef.current = true
         }
       } catch (error) {
-        if (!cancelled) {
-          setJoinError(error instanceof Error ? error.message : "Failed to join the call.")
-        }
-      } finally {
-        if (!cancelled) {
-          setIsJoining(false)
-        }
+        setJoinError(
+          error instanceof Error ? error.message : "Failed to start the assistant.",
+        )
       }
-    })()
-
-    return () => {
-      cancelled = true
-      setIsJoined(false)
-      assistantStartedRef.current = false
-
-      if (!isLeavingRef.current) {
-        isLeavingRef.current = true
-        void call.leave().catch(() => {})
-      }
-      void stopAssistantFn({ data: { sessionId: id } }).catch(() => {})
+      return
     }
-  }, [call, credentials, id, startAssistantFn, stopAssistantFn])
+
+    setIsJoining(true)
+    setJoinError(null)
+
+    try {
+      await call.getOrCreate()
+      await call.join()
+      setStage("call")
+
+      if (!assistantStartedRef.current) {
+        await startAssistantFn({
+          data: { sessionId: id },
+        })
+        assistantStartedRef.current = true
+      }
+    } catch (error) {
+      setStage("lobby")
+      setJoinError(error instanceof Error ? error.message : "Failed to join the call.")
+    } finally {
+      setIsJoining(false)
+    }
+  }
+
+  const handleLeave = async () => {
+    if (!call) {
+      return
+    }
+
+    if (isLeavingRef.current) {
+      return
+    }
+
+    isLeavingRef.current = true
+    setStage("ended")
+    assistantStartedRef.current = false
+
+    try {
+      await call.leave()
+    } catch {
+      // Ignore leave errors during teardown.
+    } finally {
+      await stopAssistantFn({ data: { sessionId: id } }).catch(() => {})
+      isLeavingRef.current = false
+    }
+  }
+
+  useEffect(() => {
+    return () => {
+      const currentCall = callRef.current
+      if (currentCall) {
+        void currentCall.leave().catch(() => {})
+      }
+
+      if (assistantStartedRef.current) {
+        assistantStartedRef.current = false
+        void stopAssistantFn({ data: { sessionId: id } }).catch(() => {})
+      }
+    }
+  }, [id, stopAssistantFn])
 
   if (session === undefined) {
     return (
@@ -244,7 +404,13 @@ function SessionRoute() {
 
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-full border border-border bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
-                {isJoined ? "Connected" : isJoining ? "Joining..." : "Idle"}
+                {stage === "call"
+                  ? "Connected"
+                  : isJoining
+                    ? "Joining..."
+                    : stage === "ended"
+                      ? "Ended"
+                      : "Idle"}
               </span>
               <span className="rounded-full border border-border bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
                 {visitor?.name ?? "Guest"}
@@ -261,38 +427,33 @@ function SessionRoute() {
 
             <div className="rounded-3xl border border-border bg-background p-4">
               {client && credentials ? (
-                <StreamVideo client={client}>
-                  <StreamCall call={call!}>
-                    <div className="space-y-4">
-                      <div className="rounded-2xl border border-border bg-muted/60 p-4">
-                        <p className="text-sm font-medium text-muted-foreground">Call room</p>
-                        <p className="mt-1 text-lg font-semibold text-card-foreground">{credentials.callId}</p>
-                        <p className="mt-2 text-sm text-muted-foreground">
-                          The assistant will join this room and respond with live audio.
-                        </p>
-                      </div>
-
-                      <div className="rounded-3xl border border-border bg-card p-3">
-                        <SpeakerLayout participantsBarPosition="right" participantsBarLimit={3} />
-                      </div>
-
-                      <div className="rounded-2xl border border-border bg-muted/60 p-3">
-                        <CallControls
-                          onLeave={async () => {
-                            if (isLeavingRef.current) {
-                              return
-                            }
-
-                            isLeavingRef.current = true
-                            setIsJoined(false)
-                            assistantStartedRef.current = false
-                            await stopAssistantFn({ data: { sessionId: id } }).catch(() => {})
+                <StreamTheme className="h-full">
+                  <StreamVideo client={client}>
+                    <StreamCall call={call!}>
+                      {stage === "call" ? (
+                        <CallActive
+                          meetingName={session.sessionName}
+                          onLeave={handleLeave}
+                          callState={call.state.callingState}
+                        />
+                      ) : stage === "ended" ? (
+                        <CallEnded
+                          onRejoin={() => {
+                            setJoinError(null)
+                            setStage("lobby")
                           }}
                         />
-                      </div>
-                    </div>
-                  </StreamCall>
-                </StreamVideo>
+                      ) : (
+                        <CallLobby
+                          meetingName={session.sessionName}
+                          callId={credentials.callId}
+                          isJoining={isJoining}
+                          onJoin={handleJoin}
+                        />
+                      )}
+                    </StreamCall>
+                  </StreamVideo>
+                </StreamTheme>
               ) : (
                 <div className="grid min-h-[420px] place-items-center rounded-2xl border border-dashed border-border bg-muted/20 p-6 text-center">
                   <div>
