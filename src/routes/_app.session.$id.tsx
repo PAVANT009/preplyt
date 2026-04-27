@@ -56,7 +56,7 @@ function CallLobby({
   onJoin: () => void
 }) {
   return (
-    <div className="grid min-h-[420px] place-items-center rounded-2xl border border-border bg-card/95 p-6 text-center shadow-sm">
+    <div className="grid min-h-[420px] place-items-center rounded-2xl bg-card/95  text-center shadow-sm">
       <div className="max-w-md">
         <p className="text-sm font-medium text-muted-foreground">Ready to join</p>
         <h2 className="mt-2 text-2xl font-semibold text-card-foreground">{meetingName}</h2>
@@ -391,12 +391,12 @@ function SessionRoute() {
     <main className="relative overflow-hidden px-4 py-10 sm:px-6 lg:px-8">
       <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_top_left,_rgba(56,189,248,0.18),_transparent_34%),radial-gradient(circle_at_top_right,_rgba(16,185,129,0.14),_transparent_28%),linear-gradient(to_bottom,_rgba(2,6,23,0.02),_transparent_55%)]" />
 
-      <section className="mx-auto grid w-full gap-6">
-        <div className="rounded-3xl border border-border bg-card/90 p-5 shadow-sm backdrop-blur sm:p-6">
-          <div className="flex flex-col gap-3 border-b border-border pb-5 sm:flex-row sm:items-center sm:justify-between">
+      <section className="mx-auto grid w-full">
+        <div className="rounded-3xl bg-card/90 p-5 shadow-sm backdrop-blur sm:p-6">
+          <div className="flex flex-col gap-3 pb-5 sm:flex-row sm:items-center sm:justify-between">
 
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center">
               {/* <span className="rounded-full border border-border bg-muted px-3 py-1 text-xs font-medium text-muted-foreground"> */}
               {/*   {stage === "call" */}
               {/*     ? "Connected" */}
@@ -406,7 +406,7 @@ function SessionRoute() {
               {/*         ? "Ended" */}
               {/*         : "Idle"} */}
               {/* </span> */}
-              <span className="rounded-full border border-border bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
+              <span className="rounded-full  bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
                 {visitor?.name ?? "Guest"}
               </span>
             </div>
@@ -414,12 +414,12 @@ function SessionRoute() {
 
           <div className="mt-5 space-y-4">
             {joinError ? (
-              <div className="rounded-2xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
+              <div className="rounded-2xl bg-destructive/5 p-4 text-sm text-destructive">
                 {joinError}
               </div>
             ) : null}
 
-            <div className="rounded-3xl border border-border bg-background p-4">
+            <div className="rounded-3xl p-4">
               {client && credentials ? (
                 <StreamTheme className="h-full">
                   <StreamVideo client={client}>
@@ -449,7 +449,7 @@ function SessionRoute() {
                   </StreamVideo>
                 </StreamTheme>
               ) : (
-                <div className="grid min-h-[420px] place-items-center rounded-2xl border border-dashed border-border bg-muted/20 p-6 text-center">
+                <div className="grid min-h-[420px] place-items-center rounded-2xl bg-muted/20 p-6 text-center">
                   <div>
                     <p className="text-sm font-medium text-muted-foreground">Preparing room</p>
                     <h2 className="mt-2 text-xl font-semibold text-card-foreground">Setting up Stream voice chat</h2>
