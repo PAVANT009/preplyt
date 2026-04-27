@@ -201,6 +201,20 @@ export const startStreamVoiceAssistant = createServerFn({ method: "POST" })
       model: "gpt-4o-realtime-preview-2025-06-03",
     })) as RealtimeClientLike
 
+    try {
+      await call.update({
+        settings_override: {
+          transcription: {
+            mode: "available",
+            audio_only: false,
+            quality: "auto_on",
+          },
+        },
+      })
+    } catch (error) {
+      console.warn("Failed to enable Stream transcription settings:", error)
+    }
+
     await realtimeClient.updateSession?.({
       instructions: buildInstructions(session),
       modalities: ["text", "audio"],
@@ -227,6 +241,12 @@ export const startStreamVoiceAssistant = createServerFn({ method: "POST" })
       await call.startRecording({ recording_type: "composite" })
     } catch (error) {
       console.warn("Failed to start Stream recording:", error)
+    }
+
+    try {
+      await call.startTranscription({ language: "en" })
+    } catch (error) {
+      console.warn("Failed to start Stream transcription:", error)
     }
 
     store.set(callId, realtimeClient)
@@ -277,9 +297,6 @@ export const stopStreamVoiceAssistant = createServerFn({ method: "POST" })
     const callId = session.streamCallId || `session-${session._id}`
     const store = getAssistantStore()
     const client = store.get(callId)
-    if (!client) {
-      return { stopped: false }
-    }
 
     try {
       const apiKey = getStreamApiKey()
@@ -289,16 +306,21 @@ export const stopStreamVoiceAssistant = createServerFn({ method: "POST" })
         const streamClient = new StreamClient(apiKey, apiSecret)
         const call = streamClient.video.call("default", callId)
         try {
+          await call.stopTranscription()
+        } catch (error) {
+          console.warn("Failed to stop Stream transcription:", error)
+        }
+        try {
           await call.stopRecording({ recording_type: "composite" })
         } catch (error) {
           console.warn("Failed to stop Stream recording:", error)
         }
       }
 
-      await client.disconnect?.()
+      await client?.disconnect?.()
     } finally {
       store.delete(callId)
     }
 
-    return { stopped: true }
+    return { stopped: Boolean(client) }
   })

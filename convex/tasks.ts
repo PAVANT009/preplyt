@@ -38,6 +38,7 @@ export const createSession = mutation({
       fileId: args.fileId,
       status: "pending",
       streamRecordingStatus: "pending",
+      streamTranscriptStatus: "pending",
       ...(args.extractedContent !== undefined
         ? { extractedContent: args.extractedContent }
         : {}),
@@ -112,6 +113,35 @@ export const updateSessionRecording = mutation({
       ...(args.filename !== undefined ? { streamRecordingFilename: args.filename } : {}),
       ...(args.recordingType !== undefined ? { streamRecordingType: args.recordingType } : {}),
       ...(args.egressId !== undefined ? { streamRecordingEgressId: args.egressId } : {}),
+    })
+
+    return session._id
+  },
+})
+
+export const updateSessionTranscript = mutation({
+  args: {
+    callCid: v.string(),
+    status: v.union(v.literal("pending"), v.literal("recording"), v.literal("ready"), v.literal("failed")),
+    url: v.optional(v.string()),
+    filename: v.optional(v.string()),
+    text: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const session = await ctx.db
+      .query("sessions")
+      .withIndex("by_streamCallCid", (q) => q.eq("streamCallCid", args.callCid))
+      .unique()
+
+    if (!session) {
+      return null
+    }
+
+    await ctx.db.patch(session._id, {
+      streamTranscriptStatus: args.status,
+      ...(args.url !== undefined ? { streamTranscriptUrl: args.url } : {}),
+      ...(args.filename !== undefined ? { streamTranscriptFilename: args.filename } : {}),
+      ...(args.text !== undefined ? { streamTranscriptText: args.text } : {}),
     })
 
     return session._id

@@ -12,6 +12,11 @@ type StreamWebhookPayload = {
     url?: string
     filename?: string
   }
+  call_transcription?: {
+    url?: string
+    filename?: string
+    session_id?: string
+  }
 }
 
 function getConvexClient() {
@@ -74,6 +79,93 @@ async function persistRecording(payload: StreamWebhookPayload) {
   }
 }
 
+type TranscriptLine = {
+  type?: string
+  start_time?: string
+  stop_time?: string
+  speaker_id?: string
+  text?: string
+}
+
+function formatTranscript(raw: string) {
+  const lines: string[] = []
+
+  for (const line of raw.split(/\r?\n/)) {
+    const trimmed = line.trim()
+    if (!trimmed) {
+      continue
+    }
+
+    try {
+      const entry = JSON.parse(trimmed) as TranscriptLine
+      if (entry.type !== "speech" || !entry.text?.trim()) {
+        continue
+      }
+
+      const speaker = entry.speaker_id?.trim() || "Speaker"
+      lines.push(`${speaker}: ${entry.text.trim()}`)
+    } catch {
+      continue
+    }
+  }
+
+  return lines.join("\n")
+}
+
+async function persistTranscript(payload: StreamWebhookPayload) {
+  const callCid = payload.call_cid
+  const transcriptionUrl = payload.call_transcription?.url
+  const transcriptionFilename = payload.call_transcription?.filename
+
+  if (!callCid) {
+    return
+  }
+
+  const convex = getConvexClient()
+
+  if (payload.type === "call.transcription_started") {
+    await convex.mutation(api.tasks.updateSessionTranscript, {
+      callCid,
+      status: "recording",
+      filename: transcriptionFilename,
+    })
+    return
+  }
+
+  if (payload.type === "call.transcription_failed") {
+    await convex.mutation(api.tasks.updateSessionTranscript, {
+      callCid,
+      status: "failed",
+      filename: transcriptionFilename,
+    })
+    return
+  }
+
+  if (payload.type !== "call.transcription_ready" || !transcriptionUrl) {
+    return
+  }
+
+  const response = await fetch(transcriptionUrl)
+  if (!response.ok) {
+    throw new Error(`Failed to load transcript: ${response.status}`)
+  }
+
+  const rawTranscript = await response.text()
+  const transcriptText = formatTranscript(rawTranscript)
+  const previewText =
+    transcriptText.length > 20000
+      ? `${transcriptText.slice(0, 20000)}\n\n[Transcript truncated for storage.]`
+      : transcriptText || `${rawTranscript.slice(0, 20000)}`
+
+  await convex.mutation(api.tasks.updateSessionTranscript, {
+    callCid,
+    status: "ready",
+    url: transcriptionUrl,
+    filename: transcriptionFilename,
+    text: previewText,
+  })
+}
+
 export const Route = createFileRoute("/stream/webhook")({
   server: {
     handlers: {
@@ -105,6 +197,7 @@ export const Route = createFileRoute("/stream/webhook")({
 
         try {
           await persistRecording(payload)
+          await persistTranscript(payload)
         } catch (error) {
           console.error("Failed to persist Stream webhook", error)
           return new Response("Webhook processed with errors", { status: 500 })

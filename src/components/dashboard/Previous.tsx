@@ -1,60 +1,112 @@
-import { CalendarDays, Clock, Copy, ListChecks, MoveRight, Plus } from "lucide-react"
+import { useMemo } from "react"
+import { useQuery } from "convex/react"
 import { useNavigate } from "@tanstack/react-router"
+import { CalendarDays, Clock, Copy, ListChecks, MoveRight, Plus } from "lucide-react"
+
+import { api } from "convex/_generated/api"
+import type { Doc } from "convex/_generated/dataModel"
 
 import profile from "/logo192.png?url"
 
-type PreviousSession = {
-  id: string
-  title: string
-  relativeTime: string
-  date: string
-  duration: string
-  questions: number
-  lastQuestion: string
-  status: "completed" | "reviewed" | "draft"
+type SessionDoc = Doc<"sessions">
+
+function formatRelativeTime(createdTime: number) {
+  const deltaMs = Date.now() - createdTime
+  const deltaDays = Math.floor(deltaMs / (1000 * 60 * 60 * 24))
+
+  if (deltaDays <= 0) {
+    const deltaHours = Math.floor(deltaMs / (1000 * 60 * 60))
+    if (deltaHours <= 0) {
+      const deltaMinutes = Math.floor(deltaMs / (1000 * 60))
+      return `${Math.max(deltaMinutes, 1)}m ago`
+    }
+    return `${deltaHours}h ago`
+  }
+
+  if (deltaDays === 1) {
+    return "1 day ago"
+  }
+
+  return `${deltaDays} days ago`
 }
 
-const previousSessions: PreviousSession[] = [
-  {
-    id: "full-stack-developer",
-    title: "Full Stack Developer",
-    relativeTime: "3 days ago",
-    date: "07 Jan 2026",
-    duration: "15m",
-    questions: 6,
-    lastQuestion: "Explain your approach to state management in large React apps.",
-    status: "completed",
-  },
-  {
-    id: "frontend-practice",
-    title: "Frontend Practice",
-    relativeTime: "5 days ago",
-    date: "05 Jan 2026",
-    duration: "22m",
-    questions: 8,
-    lastQuestion: "How do you balance reusability with readability in UI components?",
-    status: "reviewed",
-  },
-  {
-    id: "system-design",
-    title: "System Design Review",
-    relativeTime: "1 week ago",
-    date: "29 Dec 2025",
-    duration: "18m",
-    questions: 5,
-    lastQuestion: "How would you scale the voice session pipeline for concurrent users?",
-    status: "draft",
-  },
-]
+function formatDate(createdTime: number) {
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  }).format(createdTime)
+}
 
-const statusStyles: Record<PreviousSession["status"], string> = {
+function formatDuration(session: SessionDoc) {
+  const text = session.streamTranscriptText?.trim()
+  if (!text) {
+    return "Pending"
+  }
+
+  const minutes = Math.max(1, Math.round(text.split(/\s+/).length / 70))
+  return `${minutes}m`
+}
+
+function formatQuestions(session: SessionDoc) {
+  const text = session.streamTranscriptText?.trim()
+  if (!text) {
+    return 0
+  }
+
+  return text
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .length
+}
+
+function transcriptPreview(session: SessionDoc) {
+  const transcript = session.streamTranscriptText?.trim()
+  if (transcript) {
+    return transcript
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .slice(0, 2)
+      .join(" ")
+  }
+
+  if (session.streamTranscriptStatus === "ready") {
+    return "Transcript ready. Open the session to read the full conversation."
+  }
+
+  return "Transcript pending. The AI conversation will appear here once Stream finishes processing."
+}
+
+const statusStyles: Record<string, string> = {
+  pending: "bg-amber-500/10 text-amber-700 dark:text-amber-300",
+  processing: "bg-sky-500/10 text-sky-700 dark:text-sky-300",
   completed: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
-  reviewed: "bg-sky-500/10 text-sky-700 dark:text-sky-300",
-  draft: "bg-amber-500/10 text-amber-700 dark:text-amber-300",
+  failed: "bg-rose-500/10 text-rose-700 dark:text-rose-300",
+  ready: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+  recording: "bg-sky-500/10 text-sky-700 dark:text-sky-300",
 }
 
 export default function Previous() {
   const navigate = useNavigate()
+  const sessions = useQuery(api.tasks.get)
+
+  const cards = useMemo(() => {
+    return (sessions ?? []).map((session) => {
+      const createdAt = session._creationTime
+      return {
+        id: session._id,
+        title: session.sessionName,
+        relativeTime: formatRelativeTime(createdAt),
+        date: formatDate(createdAt),
+        duration: formatDuration(session),
+        questions: formatQuestions(session),
+        preview: transcriptPreview(session),
+        status: session.streamTranscriptStatus || session.status || "pending",
+      }
+    })
+  }, [sessions])
 
   return (
     <section className="mt-3">
@@ -75,7 +127,7 @@ export default function Previous() {
       </div>
 
       <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {previousSessions.map((session) => (
+        {cards.map((session) => (
           <article
             key={session.id}
             className="group rounded-3xl border border-border bg-card/85 p-4 shadow-sm backdrop-blur-sm transition duration-300 hover:-translate-y-0.5 hover:shadow-md"
@@ -94,7 +146,9 @@ export default function Previous() {
                       {session.title}
                     </h3>
                     <span
-                      className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] ${statusStyles[session.status]}`}
+                      className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] ${
+                        statusStyles[session.status] || statusStyles.pending
+                      }`}
                     >
                       {session.status}
                     </span>
@@ -130,10 +184,10 @@ export default function Previous() {
 
             <div className="mt-4 rounded-2xl border border-border bg-muted/30 p-3">
               <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-                Last question
+                Transcript preview
               </p>
-              <p className="mt-2 line-clamp-2 text-sm leading-6 text-card-foreground">
-                {session.lastQuestion}
+              <p className="mt-2 line-clamp-3 text-sm leading-6 text-card-foreground">
+                {session.preview}
               </p>
             </div>
 

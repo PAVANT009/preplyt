@@ -53,10 +53,10 @@ function CallLobby({
   meetingName: string
   callId: string
   isJoining: boolean
-  onJoin: () => void
+  onJoin: () => void | Promise<void>
 }) {
   return (
-    <div className="grid min-h-[420px] place-items-center rounded-2xl bg-card/95  text-center shadow-sm">
+    <div className="grid min-h-[420px] place-items-center rounded-2xl border border-border bg-card/95 p-6 text-center shadow-sm">
       <div className="max-w-md">
         <p className="text-sm font-medium text-muted-foreground">Ready to join</p>
         <h2 className="mt-2 text-2xl font-semibold text-card-foreground">{meetingName}</h2>
@@ -93,7 +93,7 @@ function CallActive({
   callState,
 }: {
   meetingName: string
-  onLeave: () => void
+  onLeave: () => void | Promise<void>
   callState: CallingState
 }) {
   const statusLabel =
@@ -129,7 +129,7 @@ function CallActive({
   )
 }
 
-function CallEnded({ onRejoin }: { onRejoin: () => void }) {
+function CallEnded({ onRejoin }: { onRejoin: () => void | Promise<void> }) {
   return (
     <div className="grid min-h-[420px] place-items-center rounded-2xl border border-border bg-card/95 p-6 text-center shadow-sm">
       <div className="max-w-md">
@@ -463,78 +463,109 @@ function SessionRoute() {
           </div>
         </div>
 
-        {/* <aside className="space-y-6"> */}
-        {/*    <section className="rounded-3xl border border-border bg-card/90 p-5 shadow-sm backdrop-blur sm:p-6"> */}
-        {/*      <p className="text-sm font-medium text-muted-foreground">Context</p> */}
-        {/*      <h2 className="mt-1 text-xl font-semibold text-card-foreground">Prompt</h2> */}
-        {/*      <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-muted-foreground"> */}
-        {/*        {session.prompt} */}
-        {/*      </p> */}
-        {/*    </section> */}
-        {/*  */}
-        {/*    <section className="rounded-3xl border border-border bg-card/90 p-5 shadow-sm backdrop-blur sm:p-6"> */}
-        {/*      <p className="text-sm font-medium text-muted-foreground">Reference text</p> */}
-        {/*      <h2 className="mt-1 text-xl font-semibold text-card-foreground">Extracted PDF</h2> */}
-        {/*      <div className="mt-3 max-h-80 overflow-y-auto rounded-2xl border border-border bg-muted/70 p-4"> */}
-        {/*        <p className="whitespace-pre-wrap text-sm leading-6 text-card-foreground"> */}
-        {/*          {session.extractedContent || "No extracted text yet."} */}
-        {/*        </p> */}
-        {/*      </div> */}
-        {/*    </section> */}
-        {/*  */}
-        {/*    <section className="rounded-3xl border border-border bg-card/90 p-5 shadow-sm backdrop-blur sm:p-6"> */}
-        {/*      <p className="text-sm font-medium text-muted-foreground">Flow</p> */}
-        {/*      <ul className="mt-3 space-y-2 text-sm leading-6 text-muted-foreground"> */}
-        {/*        <li>1. You join the Stream voice room.</li> */}
-        {/*        <li>2. The OpenAI assistant joins the same room.</li> */}
-        {/*        <li>3. The assistant uses the session prompt and extracted PDF as context.</li> */}
-        {/*        <li>4. The Stream room ID is saved on the session record in Convex.</li> */}
-        {/*      </ul> */}
-        {/*    </section> */}
-        {/*  */}
-        {/*    <section className="rounded-3xl border border-border bg-card/90 p-5 shadow-sm backdrop-blur sm:p-6"> */}
-        {/*      <p className="text-sm font-medium text-muted-foreground">Saved room</p> */}
-        {/*      <h2 className="mt-1 text-xl font-semibold text-card-foreground">Stream call ID</h2> */}
-        {/*       <p className="mt-3 break-all rounded-2xl border border-border bg-muted/70 p-4 text-sm leading-6 text-card-foreground"> */}
-        {/*        {session.streamCallCid || session.streamCallId || "No Stream call saved yet."} */}
-        {/*      </p> */}
-        {/*      <p className="mt-2 text-sm leading-6 text-muted-foreground"> */}
-        {/*        This is the persisted room identifier you can use to reconnect to the same live Stream call. */}
-        {/*        </p> */}
-        {/*    </section> */}
-        {/*  */}
-        {/*    <section className="rounded-3xl border border-border bg-card/90 p-5 shadow-sm backdrop-blur sm:p-6"> */}
-        {/*      <p className="text-sm font-medium text-muted-foreground">Recording</p> */}
-        {/*      <h2 className="mt-1 text-xl font-semibold text-card-foreground">Saved video</h2> */}
-        {/*      <p className="mt-2 text-sm leading-6 text-muted-foreground"> */}
-        {/*        Status: {session.streamRecordingStatus || "pending"} */}
-        {/*      </p> */}
-        {/*      {session.streamRecordingUrl ? ( */}
-        {/*        <div className="mt-4 space-y-3"> */}
-        {/*          <video */}
-        {/*            className="w-full rounded-2xl border border-border bg-black" */}
-        {/*            controls */}
-        {/*            src={session.streamRecordingUrl} */}
-        {/*          /> */}
-        {/*          <a */}
-        {/*            href={session.streamRecordingUrl} */}
-        {/*            target="_blank" */}
-        {/*            rel="noreferrer" */}
-        {/*            className="inline-flex rounded-full border border-border bg-muted px-4 py-2 text-sm font-medium text-card-foreground transition hover:bg-muted/80" */}
-        {/*          > */}
-        {/*            Open recording */}
-        {/*          </a> */}
-        {/*          {session.streamRecordingFilename ? ( */}
-        {/*            <p className="text-xs text-muted-foreground">{session.streamRecordingFilename}</p> */}
-        {/*          ) : null} */}
-        {/*        </div> */}
-        {/*      ) : ( */}
-        {/*        <p className="mt-3 text-sm leading-6 text-muted-foreground"> */}
-        {/*          The recording will appear here once Stream emits the recording-ready webhook. */}
-        {/*        </p> */}
-        {/*      )} */}
-        {/*    </section> */}
-        {/*  </aside> */}
+        <aside className="space-y-6">
+          <section className="rounded-3xl border border-border bg-card/90 p-5 shadow-sm backdrop-blur sm:p-6">
+            <p className="text-sm font-medium text-muted-foreground">Context</p>
+            <h2 className="mt-1 text-xl font-semibold text-card-foreground">Prompt</h2>
+            <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-muted-foreground">
+              {session.prompt}
+            </p>
+          </section>
+
+          <section className="rounded-3xl border border-border bg-card/90 p-5 shadow-sm backdrop-blur sm:p-6">
+            <p className="text-sm font-medium text-muted-foreground">Reference text</p>
+            <h2 className="mt-1 text-xl font-semibold text-card-foreground">Extracted PDF</h2>
+            <div className="mt-3 max-h-80 overflow-y-auto rounded-2xl border border-border bg-muted/70 p-4">
+              <p className="whitespace-pre-wrap text-sm leading-6 text-card-foreground">
+                {session.extractedContent || "No extracted text yet."}
+              </p>
+            </div>
+          </section>
+
+          <section className="rounded-3xl border border-border bg-card/90 p-5 shadow-sm backdrop-blur sm:p-6">
+            <p className="text-sm font-medium text-muted-foreground">Flow</p>
+            <ul className="mt-3 space-y-2 text-sm leading-6 text-muted-foreground">
+              <li>1. You join the Stream voice room.</li>
+              <li>2. The OpenAI assistant joins the same room.</li>
+              <li>3. The assistant uses the session prompt and extracted PDF as context.</li>
+              <li>4. Stream transcription captures the conversation for later review.</li>
+            </ul>
+          </section>
+
+          <section className="rounded-3xl border border-border bg-card/90 p-5 shadow-sm backdrop-blur sm:p-6">
+            <p className="text-sm font-medium text-muted-foreground">Saved room</p>
+            <h2 className="mt-1 text-xl font-semibold text-card-foreground">Stream call ID</h2>
+            <p className="mt-3 break-all rounded-2xl border border-border bg-muted/70 p-4 text-sm leading-6 text-card-foreground">
+              {session.streamCallCid || session.streamCallId || "No Stream call saved yet."}
+            </p>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">
+              This is the persisted room identifier you can use to reconnect to the same live Stream call.
+            </p>
+          </section>
+
+          <section className="rounded-3xl border border-border bg-card/90 p-5 shadow-sm backdrop-blur sm:p-6">
+            <p className="text-sm font-medium text-muted-foreground">Recording</p>
+            <h2 className="mt-1 text-xl font-semibold text-card-foreground">Saved video</h2>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">
+              Status: {session.streamRecordingStatus || "pending"}
+            </p>
+            {session.streamRecordingUrl ? (
+              <div className="mt-4 space-y-3">
+                <video
+                  className="w-full rounded-2xl border border-border bg-black"
+                  controls
+                  src={session.streamRecordingUrl}
+                />
+                <a
+                  href={session.streamRecordingUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex rounded-full border border-border bg-muted px-4 py-2 text-sm font-medium text-card-foreground transition hover:bg-muted/80"
+                >
+                  Open recording
+                </a>
+                {session.streamRecordingFilename ? (
+                  <p className="text-xs text-muted-foreground">{session.streamRecordingFilename}</p>
+                ) : null}
+              </div>
+            ) : (
+              <p className="mt-3 text-sm leading-6 text-muted-foreground">
+                The recording will appear here once Stream emits the recording-ready webhook.
+              </p>
+            )}
+          </section>
+
+          <section className="rounded-3xl border border-border bg-card/90 p-5 shadow-sm backdrop-blur sm:p-6">
+            <p className="text-sm font-medium text-muted-foreground">Transcript</p>
+            <h2 className="mt-1 text-xl font-semibold text-card-foreground">AI conversation</h2>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">
+              Status: {session.streamTranscriptStatus || "pending"}
+            </p>
+            {session.streamTranscriptUrl ? (
+              <div className="mt-4 space-y-3">
+                <a
+                  href={session.streamTranscriptUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex rounded-full border border-border bg-muted px-4 py-2 text-sm font-medium text-card-foreground transition hover:bg-muted/80"
+                >
+                  Open transcript file
+                </a>
+              </div>
+            ) : null}
+            {session.streamTranscriptText ? (
+              <div className="mt-4 max-h-80 overflow-y-auto rounded-2xl border border-border bg-muted/70 p-4">
+                <p className="whitespace-pre-wrap text-sm leading-6 text-card-foreground">
+                  {session.streamTranscriptText}
+                </p>
+              </div>
+            ) : (
+              <p className="mt-3 text-sm leading-6 text-muted-foreground">
+                The transcript will appear here once Stream finishes processing the call.
+              </p>
+            )}
+          </section>
+        </aside>
       </section>
     </main>
   )

@@ -14,6 +14,10 @@ export default defineSchema({
     streamRecordingFilename: v.optional(v.string()),
     streamRecordingType: v.optional(v.string()),
     streamRecordingEgressId: v.optional(v.string()),
+    streamTranscriptStatus: v.optional(v.union(v.literal("pending"), v.literal("recording"), v.literal("ready"), v.literal("failed"))),
+    streamTranscriptUrl: v.optional(v.string()),
+    streamTranscriptFilename: v.optional(v.string()),
+    streamTranscriptText: v.optional(v.string()),
     
     extractedContent: v.optional(v.string()),
     
