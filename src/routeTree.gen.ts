@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as StreamWebhookRouteImport } from './routes/stream.webhook'
+import { Route as AppTimetableRouteImport } from './routes/_app.timetable'
 import { Route as AppSettingsRouteImport } from './routes/_app.settings'
 import { Route as AppBillingRouteImport } from './routes/_app.billing'
 import { Route as AppAboutRouteImport } from './routes/_app.about'
@@ -31,6 +32,11 @@ const StreamWebhookRoute = StreamWebhookRouteImport.update({
   id: '/stream/webhook',
   path: '/stream/webhook',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AppTimetableRoute = AppTimetableRouteImport.update({
+  id: '/timetable',
+  path: '/timetable',
+  getParentRoute: () => AppRoute,
 } as any)
 const AppSettingsRoute = AppSettingsRouteImport.update({
   id: '/settings',
@@ -64,6 +70,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AppAboutRoute
   '/billing': typeof AppBillingRoute
   '/settings': typeof AppSettingsRoute
+  '/timetable': typeof AppTimetableRoute
   '/stream/webhook': typeof StreamWebhookRoute
   '/dashboard/create-interview': typeof AppDashboardCreateInterviewRoute
   '/session/$id': typeof AppSessionIdRoute
@@ -72,6 +79,7 @@ export interface FileRoutesByTo {
   '/about': typeof AppAboutRoute
   '/billing': typeof AppBillingRoute
   '/settings': typeof AppSettingsRoute
+  '/timetable': typeof AppTimetableRoute
   '/stream/webhook': typeof StreamWebhookRoute
   '/': typeof AppIndexRoute
   '/dashboard/create-interview': typeof AppDashboardCreateInterviewRoute
@@ -83,6 +91,7 @@ export interface FileRoutesById {
   '/_app/about': typeof AppAboutRoute
   '/_app/billing': typeof AppBillingRoute
   '/_app/settings': typeof AppSettingsRoute
+  '/_app/timetable': typeof AppTimetableRoute
   '/stream/webhook': typeof StreamWebhookRoute
   '/_app/': typeof AppIndexRoute
   '/_app/dashboard/create-interview': typeof AppDashboardCreateInterviewRoute
@@ -95,6 +104,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/billing'
     | '/settings'
+    | '/timetable'
     | '/stream/webhook'
     | '/dashboard/create-interview'
     | '/session/$id'
@@ -103,6 +113,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/billing'
     | '/settings'
+    | '/timetable'
     | '/stream/webhook'
     | '/'
     | '/dashboard/create-interview'
@@ -113,6 +124,7 @@ export interface FileRouteTypes {
     | '/_app/about'
     | '/_app/billing'
     | '/_app/settings'
+    | '/_app/timetable'
     | '/stream/webhook'
     | '/_app/'
     | '/_app/dashboard/create-interview'
@@ -146,6 +158,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/stream/webhook'
       preLoaderRoute: typeof StreamWebhookRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_app/timetable': {
+      id: '/_app/timetable'
+      path: '/timetable'
+      fullPath: '/timetable'
+      preLoaderRoute: typeof AppTimetableRouteImport
+      parentRoute: typeof AppRoute
     }
     '/_app/settings': {
       id: '/_app/settings'
@@ -189,6 +208,7 @@ interface AppRouteChildren {
   AppAboutRoute: typeof AppAboutRoute
   AppBillingRoute: typeof AppBillingRoute
   AppSettingsRoute: typeof AppSettingsRoute
+  AppTimetableRoute: typeof AppTimetableRoute
   AppIndexRoute: typeof AppIndexRoute
   AppDashboardCreateInterviewRoute: typeof AppDashboardCreateInterviewRoute
   AppSessionIdRoute: typeof AppSessionIdRoute
@@ -198,6 +218,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppAboutRoute: AppAboutRoute,
   AppBillingRoute: AppBillingRoute,
   AppSettingsRoute: AppSettingsRoute,
+  AppTimetableRoute: AppTimetableRoute,
   AppIndexRoute: AppIndexRoute,
   AppDashboardCreateInterviewRoute: AppDashboardCreateInterviewRoute,
   AppSessionIdRoute: AppSessionIdRoute,
