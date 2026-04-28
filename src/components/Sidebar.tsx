@@ -38,7 +38,7 @@ export const SidebarMain = () => (
           <SidebarMenu className="gap-2">
             <SidebarNavItem to="/" label="Dashboard" tooltip="Dashboard" icon={<LayoutDashboard />} />
             <SidebarNavItem
-              to="/about"
+              to="/timetable"
               label="Schedule Interview"
               tooltip="Schedule Interview"
               icon={<Calendar />}
@@ -85,7 +85,7 @@ type SidebarNavItemProps = {
   label: string
   tooltip: string
   icon: ReactNode
-  to?: "/" | "/about"
+  to?: string
   href?: string
   onClick?: () => void
   active?: boolean

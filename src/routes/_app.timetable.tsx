@@ -50,20 +50,19 @@ function TimetableRoute() {
 
   const events = useMemo<EventInput[]>(
     () =>
-      sessions.map((session, index) => {
-        const baseDate = new Date(session._creationTime)
-        const start = new Date(baseDate)
-        start.setDate(start.getDate() + index)
+      sessions.map((session) => {
+        const start = new Date(session._creationTime)
+        start.setHours(0, 0, 0, 0)
 
         const end = new Date(start)
-        end.setHours(end.getHours() + 1)
+        end.setDate(end.getDate() + 1)
 
         return {
           id: session._id,
           title: session.sessionName,
           start,
           end,
-          allDay: false,
+          allDay: true,
           extendedProps: {
             prompt: session.prompt,
             status: session.status || "pending",
@@ -82,26 +81,9 @@ function TimetableRoute() {
 
   return (
     <main className="px-4 py-8 sm:px-6 lg:px-8">
-      <section className="mx-auto grid max-w-7xl gap-6 lg:grid-cols-[1.3fr_0.7fr]">
-        <div className="rounded-3xl border border-border bg-card/90 p-5 shadow-sm backdrop-blur sm:p-6">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="text-sm font-medium text-muted-foreground">Timetable</p>
-              <h1 className="mt-1 text-3xl font-semibold text-card-foreground">
-                Session calendar
-              </h1>
-              <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                Sessions loaded from Convex and placed on a calendar view.
-              </p>
-            </div>
-
-            <div className="flex items-center gap-2 rounded-full border border-border bg-muted px-3 py-2 text-xs font-medium text-muted-foreground">
-              <Layers3 className="size-4" />
-              {sessions.length} sessions
-            </div>
-          </div>
-
-          <div className="mt-6 rounded-3xl border border-border bg-background p-3 shadow-sm">
+      <section className="mx-auto grid max-w-7xl ">
+        <div className="rounded-3xl shadow-sm backdrop-blur sm:p-6">       
+          <div className="mt-3 rounded-3xl shadow-sm">
             <FullCalendar
               plugins={[dayGridPlugin, interactionPlugin]}
               initialView="dayGridMonth"
@@ -111,7 +93,8 @@ function TimetableRoute() {
                 right: "dayGridMonth,dayGridWeek",
               }}
               height="auto"
-              dayMaxEventRows={3}
+              dayMaxEventRows={2}
+              moreLinkClick="popover"
               events={events}
               eventClick={(info: EventClickArg) => {
                 const sessionId = info.event.id
@@ -122,6 +105,7 @@ function TimetableRoute() {
                   })
                 }
               }}
+              eventOrder="title"
               eventContent={(arg) => {
                 const status = String(arg.event.extendedProps.status || "pending")
                 const badgeColor =
@@ -159,52 +143,6 @@ function TimetableRoute() {
           </div>
         </div>
 
-        <aside className="space-y-4">
-          <section className="rounded-3xl border border-border bg-card/90 p-5 shadow-sm backdrop-blur sm:p-6">
-            <p className="text-sm font-medium text-muted-foreground">Overview</p>
-            <div className="mt-3 grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
-              <div className="rounded-2xl border border-border bg-muted/40 p-4">
-                <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                  <PlayCircle className="size-4" />
-                  Latest session
-                </p>
-                <p className="mt-1 text-sm font-semibold text-card-foreground">
-                  {sessions[0]?.sessionName || "No sessions yet"}
-                </p>
-              </div>
-
-              <div className="rounded-2xl border border-border bg-muted/40 p-4">
-                <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                  <CalendarDays className="size-4" />
-                  Calendar view
-                </p>
-                <p className="mt-1 text-sm font-semibold text-card-foreground">
-                  Month-first planning
-                </p>
-              </div>
-
-              <div className="rounded-2xl border border-border bg-muted/40 p-4">
-                <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                  <Clock className="size-4" />
-                  Transcript
-                </p>
-                <p className="mt-1 text-sm font-semibold text-card-foreground">
-                  Stored on completed sessions
-                </p>
-              </div>
-            </div>
-          </section>
-
-          <section className="rounded-3xl border border-border bg-card/90 p-5 shadow-sm backdrop-blur sm:p-6">
-            <p className="text-sm font-medium text-muted-foreground">How it works</p>
-            <ul className="mt-3 space-y-2 text-sm leading-6 text-muted-foreground">
-              <li>1. Sessions are pulled from Convex.</li>
-              <li>2. Each session is rendered as a calendar event.</li>
-              <li>3. Clicking an event opens the meeting page.</li>
-              <li>4. Transcript and recording data stay with the session.</li>
-            </ul>
-          </section>
-        </aside>
       </section>
     </main>
   )

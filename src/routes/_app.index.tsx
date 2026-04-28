@@ -35,21 +35,21 @@ function AppHome() {
           <div id="previous">
             <Previous />
           </div>
-          {/* <div className="mt-6 space-y-3"> */}
-          {/*   {data.map(({ _id, sessionName, prompt }) => ( */}
-          {/*     <div */}
-          {/*       key={_id} */}
-          {/*       className="rounded-xl border border-border bg-background/80 p-4" */}
-          {/*     > */}
-          {/*       <p className="text-sm font-medium text-card-foreground"> */}
-          {/*         {sessionName} */}
-          {/*       </p> */}
-          {/*       <p className="mt-1 text-sm text-muted-foreground"> */}
-          {/*         {prompt} */}
-          {/*       </p> */}
-          {/*     </div> */}
-          {/*   ))} */}
-          {/* </div> */}
+          <div className="mt-6 space-y-3">
+            {data.map(({ _id, sessionName, prompt }) => (
+              <div
+                key={_id}
+                className="rounded-xl border border-border bg-background/80 p-4"
+              >
+                <p className="text-sm font-medium text-card-foreground">
+                  {sessionName}
+                </p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {prompt}
+                </p>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>

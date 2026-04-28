@@ -173,3 +173,32 @@
     @apply bg-background text-foreground;
   }
 }
+
+@layer components {
+  .fc {
+    --fc-border-color: hsl(var(--border));
+    --fc-page-bg-color: transparent;
+    --fc-neutral-bg-color: hsl(var(--muted));
+    --fc-today-bg-color: hsl(var(--muted) / 0.35);
+    --fc-event-bg-color: hsl(var(--foreground));
+    --fc-event-border-color: hsl(var(--foreground));
+    --fc-event-text-color: hsl(var(--background));
+    --fc-button-bg-color: hsl(var(--foreground));
+    --fc-button-border-color: hsl(var(--foreground));
+    --fc-button-text-color: hsl(var(--background));
+    --fc-button-hover-bg-color: hsl(var(--foreground) / 0.9);
+    --fc-button-hover-border-color: hsl(var(--foreground) / 0.9);
+    --fc-button-active-bg-color: hsl(var(--foreground));
+    --fc-button-active-border-color: hsl(var(--foreground));
+  }
+
+  .fc :is(.fc-event, .fc-more-link, .fc-daygrid-event):focus,
+  .fc :is(.fc-event, .fc-more-link, .fc-daygrid-event):focus-visible {
+    outline: none !important;
+    box-shadow: none !important;
+  }
+
+  .fc .fc-daygrid-event {
+    border-radius: 0.75rem;
+  }
+}

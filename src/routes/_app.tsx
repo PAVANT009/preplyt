@@ -31,7 +31,7 @@ function AppLayout() {
                   </h1>
                 </div>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center invisible gap-2">
                 <ThemeToggle />
               </div>
             </header>
