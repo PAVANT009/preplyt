@@ -1,4 +1,12 @@
-import { Calendar, CalendarDays, CreditCard, LayoutDashboard, List, Settings, SidebarIcon } from "lucide-react"
+import {
+  Calendar,
+  CalendarDays,
+  CreditCard,
+  LayoutDashboard,
+  List,
+  Settings,
+  SidebarIcon,
+} from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -11,9 +19,9 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarSeparator,
-} from "./ui/sidebar"
-import { Link, useLocation } from "@tanstack/react-router"
-import type { ReactNode } from "react"
+} from "./ui/sidebar";
+import { Link, useLocation } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 
 export const SidebarMain = () => (
   <Sidebar collapsible="icon" variant="inset">
@@ -23,8 +31,12 @@ export const SidebarMain = () => (
           <SidebarIcon className="size-5" />
         </div>
         <div className="min-w-0 group-data-[collapsible=icon]:hidden">
-          <p className="truncate text-sm font-semibold text-sidebar-foreground">Trackify</p>
-          <p className="truncate text-xs text-sidebar-foreground/65">Interview dashboard</p>
+          <p className="truncate text-sm font-semibold text-sidebar-foreground">
+            Trackify
+          </p>
+          <p className="truncate text-xs text-sidebar-foreground/65">
+            Interview dashboard
+          </p>
         </div>
       </div>
     </SidebarHeader>
@@ -36,7 +48,12 @@ export const SidebarMain = () => (
         <SidebarGroupLabel>Main</SidebarGroupLabel>
         <SidebarGroupContent>
           <SidebarMenu className="gap-2">
-            <SidebarNavItem to="/" label="Dashboard" tooltip="Dashboard" icon={<LayoutDashboard />} />
+            <SidebarNavItem
+              to="/"
+              label="Dashboard"
+              tooltip="Dashboard"
+              icon={<LayoutDashboard />}
+            />
             <SidebarNavItem
               to="/timetable"
               label="Schedule Interview"
@@ -44,14 +61,24 @@ export const SidebarMain = () => (
               icon={<Calendar />}
             />
             <SidebarNavItem
-              to="/"
+              to="/all-interviews"
               label="All Interviews"
               tooltip="All Interviews"
               icon={<List />}
               active={false}
             />
-            <SidebarNavItem label="Billing" tooltip="Billing" icon={<CreditCard />} to="/billing" />
-            <SidebarNavItem label="Settings" tooltip="Settings" icon={<Settings />} to="/settings" />
+            <SidebarNavItem
+              label="Billing"
+              tooltip="Billing"
+              icon={<CreditCard />}
+              to="/billing"
+            />
+            <SidebarNavItem
+              label="Settings"
+              tooltip="Settings"
+              icon={<Settings />}
+              to="/settings"
+            />
           </SidebarMenu>
         </SidebarGroupContent>
       </SidebarGroup>
@@ -75,25 +102,34 @@ export const SidebarMain = () => (
 
     <SidebarFooter className="p-4 group-data-[state=collapsed]:hidden">
       <div className="rounded-xl border border-sidebar-border bg-sidebar-accent/40 p-3 text-xs text-sidebar-foreground/70">
-        Press <span className="font-semibold">Ctrl/Cmd + B</span> to toggle the sidebar.
+        Press <span className="font-semibold">Ctrl/Cmd + B</span> to toggle the
+        sidebar.
       </div>
     </SidebarFooter>
   </Sidebar>
-)
+);
 
 type SidebarNavItemProps = {
-  label: string
-  tooltip: string
-  icon: ReactNode
-  to?: string
-  href?: string
-  onClick?: () => void
-  active?: boolean
-}
+  label: string;
+  tooltip: string;
+  icon: ReactNode;
+  to?: string;
+  href?: string;
+  onClick?: () => void;
+  active?: boolean;
+};
 
-function SidebarNavItem({ to, href, label, tooltip, icon, onClick, active }: SidebarNavItemProps) {
-  const { pathname } = useLocation()
-  const isActive = to ? active ?? pathname === to : false
+function SidebarNavItem({
+  to,
+  href,
+  label,
+  tooltip,
+  icon,
+  onClick,
+  active,
+}: SidebarNavItemProps) {
+  const { pathname } = useLocation();
+  const isActive = to ? (active ?? pathname === to) : false;
 
   return (
     <SidebarMenuItem>
@@ -113,12 +149,16 @@ function SidebarNavItem({ to, href, label, tooltip, icon, onClick, active }: Sid
         </SidebarMenuButton>
       ) : (
         <SidebarMenuButton asChild tooltip={tooltip}>
-          <button type="button" onClick={onClick} className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onClick}
+            className="flex items-center gap-2"
+          >
             {icon}
             <span>{label}</span>
           </button>
         </SidebarMenuButton>
       )}
     </SidebarMenuItem>
-  )
+  );
 }

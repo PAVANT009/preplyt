@@ -15,6 +15,7 @@ import { Route as StreamWebhookRouteImport } from './routes/stream.webhook'
 import { Route as AppTimetableRouteImport } from './routes/_app.timetable'
 import { Route as AppSettingsRouteImport } from './routes/_app.settings'
 import { Route as AppBillingRouteImport } from './routes/_app.billing'
+import { Route as AppAllInterviewsRouteImport } from './routes/_app.all-interviews'
 import { Route as AppAboutRouteImport } from './routes/_app.about'
 import { Route as AppSessionIdRouteImport } from './routes/_app.session.$id'
 import { Route as AppDashboardCreateInterviewRouteImport } from './routes/_app.dashboard.create-interview'
@@ -48,6 +49,11 @@ const AppBillingRoute = AppBillingRouteImport.update({
   path: '/billing',
   getParentRoute: () => AppRoute,
 } as any)
+const AppAllInterviewsRoute = AppAllInterviewsRouteImport.update({
+  id: '/all-interviews',
+  path: '/all-interviews',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppAboutRoute = AppAboutRouteImport.update({
   id: '/about',
   path: '/about',
@@ -68,6 +74,7 @@ const AppDashboardCreateInterviewRoute =
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/about': typeof AppAboutRoute
+  '/all-interviews': typeof AppAllInterviewsRoute
   '/billing': typeof AppBillingRoute
   '/settings': typeof AppSettingsRoute
   '/timetable': typeof AppTimetableRoute
@@ -77,6 +84,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/about': typeof AppAboutRoute
+  '/all-interviews': typeof AppAllInterviewsRoute
   '/billing': typeof AppBillingRoute
   '/settings': typeof AppSettingsRoute
   '/timetable': typeof AppTimetableRoute
@@ -89,6 +97,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
   '/_app/about': typeof AppAboutRoute
+  '/_app/all-interviews': typeof AppAllInterviewsRoute
   '/_app/billing': typeof AppBillingRoute
   '/_app/settings': typeof AppSettingsRoute
   '/_app/timetable': typeof AppTimetableRoute
@@ -102,6 +111,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
+    | '/all-interviews'
     | '/billing'
     | '/settings'
     | '/timetable'
@@ -111,6 +121,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/about'
+    | '/all-interviews'
     | '/billing'
     | '/settings'
     | '/timetable'
@@ -122,6 +133,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_app'
     | '/_app/about'
+    | '/_app/all-interviews'
     | '/_app/billing'
     | '/_app/settings'
     | '/_app/timetable'
@@ -180,6 +192,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppBillingRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/all-interviews': {
+      id: '/_app/all-interviews'
+      path: '/all-interviews'
+      fullPath: '/all-interviews'
+      preLoaderRoute: typeof AppAllInterviewsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/about': {
       id: '/_app/about'
       path: '/about'
@@ -206,6 +225,7 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteChildren {
   AppAboutRoute: typeof AppAboutRoute
+  AppAllInterviewsRoute: typeof AppAllInterviewsRoute
   AppBillingRoute: typeof AppBillingRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppTimetableRoute: typeof AppTimetableRoute
@@ -216,6 +236,7 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppAboutRoute: AppAboutRoute,
+  AppAllInterviewsRoute: AppAllInterviewsRoute,
   AppBillingRoute: AppBillingRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppTimetableRoute: AppTimetableRoute,

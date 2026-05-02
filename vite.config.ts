@@ -8,6 +8,7 @@ import tailwindcss from '@tailwindcss/vite'
 
 const config = defineConfig({
   server: {
+    host: "127.0.0.1",
     allowedHosts: ["53da-128-185-168-198.ngrok-free.app"],
   },
   resolve: { tsconfigPaths: true },

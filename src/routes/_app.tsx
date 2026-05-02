@@ -18,8 +18,8 @@ function AppLayout() {
       <SidebarProvider defaultOpen>
         <SidebarMain />
         <SidebarInset>
-          <div className="flex min-h-svh flex-col">
-            <header className="flex items-center justify-between gap-3 border-b border-border bg-background/80 px-4 py-3 backdrop-blur">
+          <div className="flex min-h-svh/90 flex-col">
+            <header className="flex items-center justify-between gap-3 rounded-2xl bg-background/80 px-4 py-3 backdrop-blur">
               <div className="flex items-center gap-3">
                 <SidebarTrigger />
                 <div>
@@ -31,11 +31,10 @@ function AppLayout() {
                   </h1>
                 </div>
               </div>
-              <div className="flex items-center invisible gap-2">
-                <ThemeToggle />
-              </div>
+              {/* <div className="flex items-center gap-2"> */}
+              {/*   <ThemeToggle /> */}
+              {/* </div> */}
             </header>
-
             <main className="flex-1">
               <Outlet />
             </main>
