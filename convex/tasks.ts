@@ -13,7 +13,7 @@ const statusValidator = v.union(
 export const get = query({
   args: {},
   handler: async (ctx) => {
-    return await ctx.db.query("sessions").order("desc").take(10)
+    return await ctx.db.query("sessions").order("desc").take(50)
   },
 })
 
