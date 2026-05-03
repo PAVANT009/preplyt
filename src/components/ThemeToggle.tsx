@@ -5,7 +5,7 @@ type ThemeMode = 'light' | 'dark'
 
 function getInitialMode(): ThemeMode {
   if (typeof window === 'undefined') {
-    return 'light'
+    return 'dark'
   }
 
   const stored = window.localStorage.getItem('theme')
@@ -13,7 +13,7 @@ function getInitialMode(): ThemeMode {
     return stored
   }
 
-  return 'light'
+  return 'dark'
 }
 
 function applyThemeMode(mode: ThemeMode) {
@@ -24,7 +24,7 @@ function applyThemeMode(mode: ThemeMode) {
 }
 
 export default function ThemeToggle() {
-  const [mode, setMode] = useState<ThemeMode>('light')
+  const [mode, setMode] = useState<ThemeMode>('dark')
 
   useEffect(() => {
     const initialMode = getInitialMode()
