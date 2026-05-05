@@ -1,0 +1,155 @@
+[33mcommit f1b68e6f9aa7393220f270fae2e73bbfa597b9c3[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mfeature/implementing-billing[m[33m)[m
+Author: PAVAN009 <tejap9316@gmail.com>
+Date:   Tue May 5 02:14:39 2026 +0530
+
+    feat:Made first successfull payment
+
+[33mcommit 4d888dc656ed6f45b0bcb5aead058601f02e7de0[m[33m ([m[1;32mmain[m[33m, [m[1;32mfeature/billing[m[33m)[m
+Author: PAVAN009 <tejap9316@gmail.com>
+Date:   Mon May 4 01:02:50 2026 +0530
+
+    feat: Implemented a good settigns UI
+
+[33mcommit 28edaf9d1a0c5f5ca35db8b1f080c3884aa0aed9[m
+Merge: 636a68b a1e80e3
+Author: PAVAN009 <tejap9316@gmail.com>
+Date:   Sun May 3 02:45:37 2026 +0530
+
+    feat: implement all-interviews table UI and resolve merge conflict
+
+[33mcommit 636a68b15580592ab9ce5c66dc77bdab3c3ccae1[m
+Author: PAVAN009 <tejap9316@gmail.com>
+Date:   Sun May 3 02:40:53 2026 +0530
+
+    minor fix
+
+[33mcommit a1e80e3f4fdc41d951f730047c40bbb39d29a1e3[m[33m ([m[1;32mfeature/all-interviews[m[33m)[m
+Author: PAVAN009 <tejap9316@gmail.com>
+Date:   Sun May 3 02:36:23 2026 +0530
+
+    feat:The all session UI is completed
+
+[33mcommit 9af7824b9b13643eec9b0b59f8b3354b440a164c[m
+Author: PAVAN009 <tejap9316@gmail.com>
+Date:   Sat May 2 20:21:09 2026 +0530
+
+    feat:Made a Basic all-interviews UI
+
+[33mcommit 1281051e7e1c929336308702b648a457b4183ca4[m
+Merge: 0c0b29d 9b9a21b
+Author: PAVAN009 <tejap9316@gmail.com>
+Date:   Sat May 2 19:28:18 2026 +0530
+
+    feat: Removed the themeToggle in header & added a route all-interviews
+
+[33mcommit 9b9a21b8eab964b67bb11f24fc4085eda16d9bc6[m[33m ([m[1;32mfeature/Settings[m[33m)[m
+Author: PAVAN009 <tejap9316@gmail.com>
+Date:   Sat May 2 03:44:44 2026 +0530
+
+    feat: Added a good ui for settings
+
+[33mcommit 0c0b29d3545bb3d03d1a0ab4ad6c5ecb767f759b[m[33m ([m[1;32mfeature/Scheduling[m[33m)[m
+Author: PAVAN009 <tejap9316@gmail.com>
+Date:   Tue Apr 28 10:47:43 2026 +0530
+
+    feat:Added Basic UI in Time Table
+
+[33mcommit a3c89096cdf115ffc355549212ff4cf02162449e[m
+Author: PAVAN009 <tejap9316@gmail.com>
+Date:   Mon Apr 27 23:59:14 2026 +0530
+
+    feat:added calender library
+
+[33mcommit 35da81efcad01a9be57cfc2ba2309b6999fe82fd[m
+Author: PAVAN009 <tejap9316@gmail.com>
+Date:   Mon Apr 27 21:18:58 2026 +0530
+
+    Before doing scheduling
+
+[33mcommit 143f81884087c3c6bdda3416acdcbe4a91323998[m
+Author: PAVAN009 <tejap9316@gmail.com>
+Date:   Mon Apr 27 20:11:58 2026 +0530
+
+    Changed previous view
+
+[33mcommit b062c19c0bc8be1e94981f9712dbcf6b38ad1665[m
+Author: PAVAN009 <tejap9316@gmail.com>
+Date:   Mon Apr 27 01:41:05 2026 +0530
+
+    Improved the UI
+
+[33mcommit 910b68adf85b49a842258bb37106a4d6e1a2aa76[m
+Author: PAVAN009 <tejap9316@gmail.com>
+Date:   Sun Apr 26 02:06:43 2026 +0530
+
+    Imporoved the call UI
+
+[33mcommit 1722a307cef56673e960023231ba75e7a690a36f[m
+Author: PAVAN009 <tejap9316@gmail.com>
+Date:   Sun Apr 26 00:26:23 2026 +0530
+
+    working beta
+
+[33mcommit 11bec2128524595f9da934a59264b3a5a754b2b7[m
+Author: PAVAN009 <tejap9316@gmail.com>
+Date:   Fri Apr 24 17:45:25 2026 +0530
+
+    Added goals
+
+[33mcommit 26334cf182c95a8dff940977a1fadc736af421ec[m
+Author: PAVAN009 <tejap9316@gmail.com>
+Date:   Fri Apr 24 02:23:49 2026 +0530
+
+    feat:sending the extracted text to db also added goals and local nvim workflow
+
+[33mcommit 7f4d6e48a15aa53a8e9e6bfab0e36cc46c714e5e[m
+Author: PAVAN009 <tejap9316@gmail.com>
+Date:   Thu Apr 23 02:24:55 2026 +0530
+
+    feat: added right bar and make some tasks in convex
+
+[33mcommit 4429e5d23a0c0d56f2dc36281c2feb8b6e62a310[m
+Author: PAVAN009 <tejap9316@gmail.com>
+Date:   Wed Apr 22 15:58:08 2026 +0530
+
+    feat: added some changes in cerateOPtions and alsoo imported Drawer
+
+[33mcommit 234ed87f6e02499645ed229e6ec2598145f1af8d[m
+Author: PAVAN009 <tejap9316@gmail.com>
+Date:   Wed Apr 22 01:47:28 2026 +0530
+
+    feat: added a new route
+
+[33mcommit 4f2f04279afbc53b044f5cec36829892cd0443fd[m
+Author: PAVAN009 <tejap9316@gmail.com>
+Date:   Tue Apr 21 01:37:18 2026 +0530
+
+    Changed Icons instead of words
+
+[33mcommit c64b846a304dfd96c2aa59393f4ffd997bb555e0[m
+Author: PAVAN009 <tejap9316@gmail.com>
+Date:   Mon Apr 20 01:41:31 2026 +0530
+
+    feat: add Sheet and Sidebar components for improved UI layout
+    
+    - Implemented Sheet component for modal-like functionality with close button.
+    - Created Sidebar component with collapsible and mobile-friendly design.
+    - Added Skeleton component for loading states.
+    - Introduced Tooltip component for enhanced user guidance.
+    - Developed useIsMobile hook to manage mobile view states.
+    - Added utility function for class name merging.
+    - Updated router to integrate Convex for data fetching.
+    - Refactored root route to include a NotFoundPage component.
+    - Enhanced main application layout with Sidebar and Tooltip integration.
+
+[33mcommit f92a3c8a732d87e5089dd59a28ca02602d9f9591[m
+Author: PAVAN009 <tejap9316@gmail.com>
+Date:   Sun Apr 19 19:34:34 2026 +0530
+
+    add CreateOptions and Previous components; update routing structure
+
+[33mcommit eacd34df6c1851a5b19856225f70309d1e3fb9a4[m
+Author: PAVAN009 <tejap9316@gmail.com>
+Date:   Sun Apr 19 03:35:01 2026 +0530
+
+    init
