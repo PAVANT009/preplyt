@@ -1,10 +1,12 @@
 import { AlertCircle, Mail, User } from "lucide-react";
+import { useState } from "react";
 
 import { Input } from "#/components/ui/input";
 
 import PaymentMethodPage from "./payment-method";
 import Invoices from "./invoices";
 import type { BillingPlanCard } from "./plans-card";
+import { CurrentPlan } from "./current-plan";
 
 type BillingPageProps = {
   plans: BillingPlanCard[];
@@ -29,10 +31,13 @@ export default function BillingPage({
   statusMessage,
   errorMessage,
 }: BillingPageProps) {
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
   return (
     <div className="relative px-4 py-8 sm:px-6 lg:px-8">
       <div className="space-y-6">
-        <section className="rounded-3xl border border-border bg-card/90 p-6 shadow-sm backdrop-blur">
+        <CurrentPlan onAddNewCard={() => setDrawerOpen(true)} />
+        <section>
           {statusMessage ? (
             <p className="mt-4 rounded-xl border border-border bg-background/60 px-4 py-3 text-sm text-muted-foreground">
               {statusMessage}
@@ -51,6 +56,8 @@ export default function BillingPage({
           plans={plans}
           loadingPlanKey={loadingPlanKey}
           onSelectPlan={onSelectPlan}
+          drawerOpen={drawerOpen}
+          onDrawerOpenChange={setDrawerOpen}
         />
         <Invoices />
       </div>

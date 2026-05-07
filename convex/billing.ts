@@ -1,31 +1,35 @@
-import { v } from "convex/values"
-import { mutation, query } from "./_generated/server"
+import { v } from "convex/values";
+import { mutation, query } from "./_generated/server";
 import {
   addDays,
   billingPlans,
   formatBillingDate,
   formatRupees,
   getBillingPlan,
-} from "./billingShared"
+} from "./billingShared";
 
 export const getDashboard = query({
   args: {},
   handler: async (ctx) => {
-    const payments = await ctx.db.query("billingPayments").order("desc").take(12)
+    const payments = await ctx.db
+      .query("billingPayments")
+      .order("desc")
+      .take(12);
     const latestPaid = await ctx.db
       .query("billingPayments")
       .withIndex("by_status", (q) => q.eq("status", "paid"))
       .order("desc")
-      .take(1)
+      .take(1);
 
-    const currentPlanPayment = latestPaid[0] ?? null
+    const currentPlanPayment = latestPaid[0] ?? null;
     const currentPlanDefinition = currentPlanPayment
-      ? billingPlans.find((plan) => plan.key === currentPlanPayment.planKey) ?? null
-      : null
+      ? (billingPlans.find((plan) => plan.key === currentPlanPayment.planKey) ??
+        null)
+      : null;
     const nextBillingAt =
       currentPlanPayment?.paidAt && currentPlanPayment.durationDays
         ? addDays(currentPlanPayment.paidAt, currentPlanPayment.durationDays)
-        : null
+        : null;
 
     return {
       plans: billingPlans,
@@ -41,28 +45,30 @@ export const getDashboard = query({
               nextBillingDate: formatBillingDate(nextBillingAt),
             }
           : currentPlanPayment
-          ? {
-              name: currentPlanPayment.planName,
-              key: currentPlanPayment.planKey,
-              amount: formatRupees(currentPlanPayment.amountPaise),
-              credits: currentPlanPayment.credits,
-              status: "Active" as const,
-              nextBillingDate: formatBillingDate(nextBillingAt),
-            }
-          : {
-              name: "Free",
-              key: "free",
-              amount: formatRupees(0),
-              credits: 0,
-              status: "Inactive" as const,
-              nextBillingDate: "Not scheduled",
-            },
+            ? {
+                name: currentPlanPayment.planName,
+                key: currentPlanPayment.planKey,
+                amount: formatRupees(currentPlanPayment.amountPaise),
+                credits: currentPlanPayment.credits,
+                status: "Active" as const,
+                nextBillingDate: formatBillingDate(nextBillingAt),
+              }
+            : {
+                name: "Free",
+                key: "free",
+                amount: formatRupees(0),
+                credits: 0,
+                status: "Inactive" as const,
+                nextBillingDate: "Not scheduled",
+              },
         paidPayments: latestPaid.length,
-        pendingPayments: payments.filter((payment) => payment.status === "pending").length,
+        pendingPayments: payments.filter(
+          (payment) => payment.status === "pending",
+        ).length,
       },
-    }
+    };
   },
-})
+});
 
 export const getPaymentByOrderId = query({
   args: { razorpayOrderId: v.string() },
@@ -72,9 +78,9 @@ export const getPaymentByOrderId = query({
       .withIndex("by_razorpayOrderId", (q) =>
         q.eq("razorpayOrderId", args.razorpayOrderId),
       )
-      .unique()
+      .unique();
   },
-})
+});
 
 export const createPendingPayment = mutation({
   args: {
@@ -96,10 +102,10 @@ export const createPendingPayment = mutation({
       .withIndex("by_razorpayOrderId", (q) =>
         q.eq("razorpayOrderId", args.razorpayOrderId),
       )
-      .unique()
+      .unique();
 
     if (existing) {
-      return existing._id
+      return existing._id;
     }
 
     return await ctx.db.insert("billingPayments", {
@@ -115,9 +121,9 @@ export const createPendingPayment = mutation({
       ...(args.customerName ? { customerName: args.customerName } : {}),
       ...(args.customerEmail ? { customerEmail: args.customerEmail } : {}),
       ...(args.notes ? { notes: args.notes } : {}),
-    })
+    });
   },
-})
+});
 
 export const confirmPaymentRecord = mutation({
   args: {
@@ -126,10 +132,10 @@ export const confirmPaymentRecord = mutation({
     razorpaySignature: v.string(),
   },
   handler: async (ctx, args) => {
-    const existing = await ctx.db.get(args.paymentRecordId)
+    const existing = await ctx.db.get(args.paymentRecordId);
 
     if (!existing) {
-      throw new Error("Billing payment record not found.")
+      throw new Error("Billing payment record not found.");
     }
 
     if (
@@ -137,7 +143,7 @@ export const confirmPaymentRecord = mutation({
       existing.razorpayPaymentId === args.razorpayPaymentId &&
       existing.razorpaySignature === args.razorpaySignature
     ) {
-      return existing
+      return existing;
     }
 
     await ctx.db.patch(args.paymentRecordId, {
@@ -145,11 +151,11 @@ export const confirmPaymentRecord = mutation({
       razorpayPaymentId: args.razorpayPaymentId,
       razorpaySignature: args.razorpaySignature,
       paidAt: Date.now(),
-    })
+    });
 
-    return await ctx.db.get(args.paymentRecordId)
+    return await ctx.db.get(args.paymentRecordId);
   },
-})
+});
 
 export const markPaymentFailed = mutation({
   args: {
@@ -157,28 +163,28 @@ export const markPaymentFailed = mutation({
     reason: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    const existing = await ctx.db.get(args.paymentRecordId)
+    const existing = await ctx.db.get(args.paymentRecordId);
 
     if (!existing) {
-      return null
+      return null;
     }
 
     if (existing.status === "paid") {
-      return existing
+      return existing;
     }
 
     await ctx.db.patch(args.paymentRecordId, {
       status: "failed",
       failureReason: args.reason,
-    })
+    });
 
-    return await ctx.db.get(args.paymentRecordId)
+    return await ctx.db.get(args.paymentRecordId);
   },
-})
+});
 
 export const getPlanByKey = query({
   args: { planKey: v.string() },
   handler: async (_ctx, args) => {
-    return getBillingPlan(args.planKey)
+    return getBillingPlan(args.planKey);
   },
-})
+});
