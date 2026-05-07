@@ -8,6 +8,8 @@
  * @module
  */
 
+import type * as billing from "../billing.js";
+import type * as billingShared from "../billingShared.js";
 import type * as tasks from "../tasks.js";
 
 import type {
@@ -17,6 +19,8 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  billing: typeof billing;
+  billingShared: typeof billingShared;
   tasks: typeof tasks;
 }>;
 
