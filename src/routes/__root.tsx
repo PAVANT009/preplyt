@@ -1,11 +1,29 @@
+import { ConvexQueryClient } from "@convex-dev/react-query";
 import { QueryClient } from "@tanstack/react-query";
-import { Link, createRootRouteWithContext } from "@tanstack/react-router";
+import { Link, createRootRouteWithContext, useRouteContext } from "@tanstack/react-router";
+import { createServerFn } from "@tanstack/react-start";
+import { ClerkProvider, useAuth } from "@clerk/tanstack-react-start";
+import { auth } from "@clerk/tanstack-react-start/server";
+import { ConvexProviderWithClerk } from "convex/react-clerk";
+import { ConvexReactClient } from "convex/react";
 import { Outlet, Scripts, HeadContent } from "@tanstack/react-router";
 import * as React from "react";
 import appCss from "../styles.css?url";
 
+const fetchClerkAuth = createServerFn({ method: "GET" }).handler(async () => {
+  const { userId, getToken } = await auth();
+  const token = await getToken();
+
+  return {
+    userId,
+    token,
+  };
+});
+
 export const Route = createRootRouteWithContext<{
   queryClient: QueryClient;
+  convexClient: ConvexReactClient;
+  convexQueryClient: ConvexQueryClient<ConvexReactClient>;
 }>()({
   head: () => ({
     meta: [
@@ -27,15 +45,35 @@ export const Route = createRootRouteWithContext<{
       },
     ],
   }),
+  beforeLoad: async (ctx) => {
+    const { token } = await fetchClerkAuth();
+
+    if (token) {
+      ctx.context.convexQueryClient.serverHttpClient?.setAuth(token);
+    }
+
+    return null;
+  },
   notFoundComponent: NotFoundPage,
   component: RootComponent,
 });
 
 function RootComponent() {
+  const context = useRouteContext({ from: Route.id });
+  const publishableKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
+
+  if (!publishableKey) {
+    throw new Error("Missing VITE_CLERK_PUBLISHABLE_KEY");
+  }
+
   return (
-    <RootDocument>
-      <Outlet />
-    </RootDocument>
+    <ClerkProvider publishableKey={publishableKey}>
+      <ConvexProviderWithClerk client={context.convexClient} useAuth={useAuth}>
+        <RootDocument>
+          <Outlet />
+        </RootDocument>
+      </ConvexProviderWithClerk>
+    </ClerkProvider>
   );
 }
 
