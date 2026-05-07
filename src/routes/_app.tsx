@@ -1,4 +1,4 @@
-import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { SidebarMain } from "#/components/Sidebar";
 import {
   SidebarInset,
@@ -6,9 +6,25 @@ import {
   SidebarTrigger,
 } from "#/components/ui/sidebar";
 import { TooltipProvider } from "#/components/ui/tooltip";
-import ThemeToggle from "#/components/ThemeToggle";
+import { Button } from "#/components/ui/button";
+import { SignOutButton } from "@clerk/tanstack-react-start";
+import { auth } from "@clerk/tanstack-react-start/server";
+import { createServerFn } from "@tanstack/react-start";
+
+const requireAuth = createServerFn({ method: "GET" }).handler(async () => {
+  const { isAuthenticated } = await auth();
+
+  if (!isAuthenticated) {
+    throw redirect({
+      to: "/login",
+    });
+  }
+
+  return null;
+});
 
 export const Route = createFileRoute("/_app")({
+  beforeLoad: async () => await requireAuth(),
   component: AppLayout,
 });
 
@@ -31,9 +47,11 @@ function AppLayout() {
                   </h1>
                 </div>
               </div>
-              {/* <div className="flex items-center gap-2"> */}
-              {/*   <ThemeToggle /> */}
-              {/* </div> */}
+              <SignOutButton redirectUrl="/login">
+                <Button type="button" variant="outline">
+                  Sign out
+                </Button>
+              </SignOutButton>
             </header>
             <main className="flex-1">
               <Outlet />

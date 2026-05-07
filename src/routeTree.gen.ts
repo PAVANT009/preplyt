@@ -9,6 +9,8 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SignupRouteImport } from './routes/signup'
+import { Route as SigninRouteImport } from './routes/signin'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as StreamWebhookRouteImport } from './routes/stream.webhook'
@@ -20,6 +22,16 @@ import { Route as AppAboutRouteImport } from './routes/_app.about'
 import { Route as AppSessionIdRouteImport } from './routes/_app.session.$id'
 import { Route as AppDashboardCreateInterviewRouteImport } from './routes/_app.dashboard.create-interview'
 
+const SignupRoute = SignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SigninRoute = SigninRouteImport.update({
+  id: '/signin',
+  path: '/signin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppRoute = AppRouteImport.update({
   id: '/_app',
   getParentRoute: () => rootRouteImport,
@@ -73,6 +85,8 @@ const AppDashboardCreateInterviewRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
+  '/signin': typeof SigninRoute
+  '/signup': typeof SignupRoute
   '/about': typeof AppAboutRoute
   '/all-interviews': typeof AppAllInterviewsRoute
   '/billing': typeof AppBillingRoute
@@ -83,6 +97,8 @@ export interface FileRoutesByFullPath {
   '/session/$id': typeof AppSessionIdRoute
 }
 export interface FileRoutesByTo {
+  '/signin': typeof SigninRoute
+  '/signup': typeof SignupRoute
   '/about': typeof AppAboutRoute
   '/all-interviews': typeof AppAllInterviewsRoute
   '/billing': typeof AppBillingRoute
@@ -96,6 +112,8 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
+  '/signin': typeof SigninRoute
+  '/signup': typeof SignupRoute
   '/_app/about': typeof AppAboutRoute
   '/_app/all-interviews': typeof AppAllInterviewsRoute
   '/_app/billing': typeof AppBillingRoute
@@ -110,6 +128,8 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/signin'
+    | '/signup'
     | '/about'
     | '/all-interviews'
     | '/billing'
@@ -120,6 +140,8 @@ export interface FileRouteTypes {
     | '/session/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/signin'
+    | '/signup'
     | '/about'
     | '/all-interviews'
     | '/billing'
@@ -132,6 +154,8 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_app'
+    | '/signin'
+    | '/signup'
     | '/_app/about'
     | '/_app/all-interviews'
     | '/_app/billing'
@@ -145,11 +169,27 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
+  SigninRoute: typeof SigninRoute
+  SignupRoute: typeof SignupRoute
   StreamWebhookRoute: typeof StreamWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/signup': {
+      id: '/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof SignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/signin': {
+      id: '/signin'
+      path: '/signin'
+      fullPath: '/signin'
+      preLoaderRoute: typeof SigninRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_app': {
       id: '/_app'
       path: ''
@@ -249,6 +289,8 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
+  SigninRoute: SigninRoute,
+  SignupRoute: SignupRoute,
   StreamWebhookRoute: StreamWebhookRoute,
 }
 export const routeTree = rootRouteImport
@@ -256,10 +298,11 @@ export const routeTree = rootRouteImport
   ._addFileTypes<FileRouteTypes>()
 
 import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
+import type { startInstance } from './start.ts'
 declare module '@tanstack/react-start' {
   interface Register {
     ssr: true
     router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
   }
 }
