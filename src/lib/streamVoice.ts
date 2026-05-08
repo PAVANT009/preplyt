@@ -238,15 +238,19 @@ export const startStreamVoiceAssistant = createServerFn({ method: "POST" })
     })
 
     try {
+      console.log("Starting Stream recording...")
       await call.startRecording({ recording_type: "composite" })
+      console.log("Recording started successfully")
     } catch (error) {
-      console.warn("Failed to start Stream recording:", error)
+      console.error("Failed to start Stream recording:", error)
     }
 
     try {
+      console.log("Starting Stream transcription...")
       await call.startTranscription({ language: "en" })
+      console.log("Transcription started successfully")
     } catch (error) {
-      console.warn("Failed to start Stream transcription:", error)
+      console.error("Failed to start Stream transcription:", error)
     }
 
     store.set(callId, realtimeClient)
