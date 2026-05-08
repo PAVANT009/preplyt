@@ -8,12 +8,15 @@ dotenv.config({ path: path.join(__dirname, '.env.local') })
 import express from 'express'
 import { ConvexHttpClient } from 'convex/browser'
 import { StreamClient } from '@stream-io/node-sdk'
-import { api } from './convex/_generated/api.js'
+import { inngest } from './convex/inngest-client.js'
+import { processTranscriptionDirect } from './src/inngest/functions.js'
 
 const app = express()
 const PORT = 3000
 
+// Middleware
 app.use(express.text({ type: 'application/json' }))
+app.use(express.json())
 
 const getConvexClient = () => {
   const convexUrl = process.env.VITE_CONVEX_URL
@@ -27,6 +30,12 @@ const getStreamClient = () => {
   if (!apiKey || !apiSecret) throw new Error('Stream credentials not configured')
   return new StreamClient(apiKey.trim(), apiSecret.trim())
 }
+
+// Health check for Inngest
+app.get('/', (req, res) => {
+  res.set('ngrok-skip-browser-warning', 'true')
+  res.status(200).json({ status: 'ok' })
+})
 
 app.post('/api/webhook', async (req, res) => {
   console.log('[WEBHOOK SERVER] Request received on /api/webhook')
@@ -64,24 +73,41 @@ app.post('/api/webhook', async (req, res) => {
 
       if (recordingUrl) {
         console.log('[WEBHOOK SERVER] Saving recording to Convex:', recordingUrl)
-        await convex.mutation(api.tasks.updateSessionRecording, {
+        await convex.mutation('tasks:updateSessionRecording', {
           callCid,
           status: 'ready',
           url: recordingUrl,
           filename: recordingFilename,
         })
         console.log('[WEBHOOK SERVER] Recording saved successfully')
+        
+        // Trigger Inngest event
+        console.log('[WEBHOOK SERVER] Triggering Inngest recording.ready event')
+        try {
+          const result = await inngest.send({
+            name: 'recording.ready',
+            data: {
+              callCid,
+              recordingUrl,
+              filename: recordingFilename,
+            },
+          })
+          console.log('[WEBHOOK SERVER] Inngest event sent successfully:', result)
+        } catch (inngestError) {
+          console.error('[WEBHOOK SERVER] Error sending Inngest recording event:', inngestError)
+        }
       }
     }
 
     if (payload.type === 'call.transcription_ready' && callCid) {
       console.log('[WEBHOOK SERVER] Processing transcription_ready')
+      console.log('[WEBHOOK SERVER] Transcription payload:', JSON.stringify(payload.call_transcription, null, 2))
       const transcriptionUrl = payload.call_transcription?.url
       const transcriptionFilename = payload.call_transcription?.filename
 
       if (transcriptionUrl) {
         console.log('[WEBHOOK SERVER] Saving transcript to Convex:', transcriptionUrl)
-        await convex.mutation(api.tasks.updateSessionTranscript, {
+        await convex.mutation('tasks:updateSessionTranscript', {
           callCid,
           status: 'ready',
           url: transcriptionUrl,
@@ -89,6 +115,34 @@ app.post('/api/webhook', async (req, res) => {
           text: 'Transcription available',
         })
         console.log('[WEBHOOK SERVER] Transcript saved successfully')
+        
+        // Trigger Inngest event
+        console.log('[WEBHOOK SERVER] Triggering Inngest transcription.ready event')
+        try {
+          const result = await inngest.send({
+            name: 'transcription.ready',
+            data: {
+              callCid,
+              transcriptionUrl,
+              filename: transcriptionFilename,
+            },
+          })
+          console.log('[WEBHOOK SERVER] Inngest event sent successfully:', result)
+          
+          // Also call the function directly for immediate execution
+          console.log('[WEBHOOK SERVER] Executing transcription processing directly')
+          setTimeout(async () => {
+            try {
+              await processTranscriptionDirect(callCid, transcriptionUrl)
+            } catch (err) {
+              console.error('[WEBHOOK SERVER] Error processing transcription:', err)
+            }
+          }, 100)
+        } catch (inngestError) {
+          console.error('[WEBHOOK SERVER] Error sending Inngest transcription event:', inngestError)
+        }
+      } else {
+        console.log('[WEBHOOK SERVER] No transcription URL found in payload')
       }
     }
 

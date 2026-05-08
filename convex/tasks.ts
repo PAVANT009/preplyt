@@ -147,3 +147,26 @@ export const updateSessionTranscript = mutation({
     return session._id
   },
 })
+
+export const updateSessionTranscriptSummary = mutation({
+  args: {
+    callCid: v.string(),
+    summary: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const session = await ctx.db
+      .query("sessions")
+      .withIndex("by_streamCallCid", (q) => q.eq("streamCallCid", args.callCid))
+      .unique()
+
+    if (!session) {
+      return null
+    }
+
+    await ctx.db.patch(session._id, {
+      streamTranscriptSummary: args.summary,
+    })
+
+    return session._id
+  },
+})

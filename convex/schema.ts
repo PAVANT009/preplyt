@@ -18,6 +18,7 @@ export default defineSchema({
     streamTranscriptUrl: v.optional(v.string()),
     streamTranscriptFilename: v.optional(v.string()),
     streamTranscriptText: v.optional(v.string()),
+    streamTranscriptSummary: v.optional(v.string()),
     
     extractedContent: v.optional(v.string()),
     
