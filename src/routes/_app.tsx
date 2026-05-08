@@ -16,7 +16,7 @@ const requireAuth = createServerFn({ method: "GET" }).handler(async () => {
 
   if (!isAuthenticated) {
     throw redirect({
-      to: "/login",
+      to: "/signin",
     });
   }
 

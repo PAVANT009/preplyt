@@ -151,6 +151,16 @@ function CallEnded({
 }) {
   const [showTab, setShowTab] = useState<"video" | "summary">("video");
 
+  const sessionDuration = useMemo(() => {
+    if (!session?._creationTime) return null;
+    const createdAt = session._creationTime;
+    const now = Date.now();
+    const durationMs = now - createdAt;
+    const minutes = Math.floor(durationMs / 60000);
+    const seconds = Math.floor((durationMs % 60000) / 1000);
+    return `${minutes}m ${seconds}s`;
+  }, [session?._creationTime]);
+
   console.log("CallEnded session:", session);
   console.log("streamTranscriptSummary:", session?.streamTranscriptSummary);
   console.log("streamTranscriptSummary trimmed:", session?.streamTranscriptSummary?.trim());
@@ -167,6 +177,11 @@ function CallEnded({
         <p className="mt-1 text-lg font-semibold text-card-foreground">
           Session Complete
         </p>
+        {sessionDuration && (
+          <p className="mt-2 text-sm text-muted-foreground">
+            Duration: <span className="font-medium text-card-foreground">{sessionDuration}</span>
+          </p>
+        )}
         <p className="mt-2 text-sm text-muted-foreground">
           Review your recording and summary below.
         </p>

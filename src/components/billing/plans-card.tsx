@@ -36,10 +36,6 @@ export function PlansCard({
             Choose a package
           </h2>
         </div>
-        <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-300">
-          <ShieldCheck className="size-3.5" />
-          Verified checkout
-        </div>
       </div>
 
       <div className="grid gap-4 md:grid-rows-3">
