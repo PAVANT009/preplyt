@@ -143,10 +143,8 @@ function CallActive({
 }
 
 function CallEnded({
-  onRejoin,
   session,
 }: {
-  onRejoin: () => void | Promise<void>;
   session: any;
 }) {
   const [showTab, setShowTab] = useState<"video" | "summary">("video");
@@ -303,6 +301,10 @@ function SessionRoute() {
   );
   const [client, setClient] = useState<StreamVideoClient | null>(null);
   const [joinError, setJoinError] = useState<string | null>(null);
+  const [webhookTestMessage, setWebhookTestMessage] = useState<string | null>(
+    null,
+  );
+  const [isTestingWebhook, setIsTestingWebhook] = useState(false);
   const [isJoining, setIsJoining] = useState(false);
   const [stage, setStage] = useState<SessionStage>("lobby");
   const assistantStartedRef = useRef(false);
@@ -473,6 +475,11 @@ function SessionRoute() {
     try {
       await call.getOrCreate();
       await call.join();
+      
+      // Enable camera and microphone
+      await call.camera.enable();
+      await call.microphone.enable();
+      
       setStage("call");
 
       if (!assistantStartedRef.current) {
@@ -511,6 +518,51 @@ function SessionRoute() {
     } finally {
       await stopAssistantFn({ data: { sessionId: id } }).catch(() => {});
       isLeavingRef.current = false;
+    }
+  };
+
+  const handleTestWebhook = async () => {
+    if (!session) {
+      setWebhookTestMessage("Session is not loaded yet.");
+      return;
+    }
+
+    const callCid =
+      session.streamCallCid ||
+      (credentials ? `${credentials.callType}:${credentials.callId}` : null);
+
+    if (!callCid) {
+      setWebhookTestMessage("Stream call is not ready yet.");
+      return;
+    }
+
+    setIsTestingWebhook(true);
+    setWebhookTestMessage(null);
+
+    try {
+      const response = await fetch("/api/webhook/test", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ callCid }),
+      });
+
+      if (!response.ok) {
+        const error = (await response.json().catch(() => null)) as {
+          error?: string;
+        } | null;
+        throw new Error(error?.error || "Failed to trigger test webhook.");
+      }
+
+      setStage("ended");
+      setWebhookTestMessage("Test webhook saved recording and transcript data.");
+    } catch (error) {
+      setWebhookTestMessage(
+        error instanceof Error
+          ? error.message
+          : "Failed to trigger test webhook.",
+      );
+    } finally {
+      setIsTestingWebhook(false);
     }
   };
 
@@ -579,12 +631,28 @@ function SessionRoute() {
                 {visitor?.name ?? "Guest"}
               </span>
             </div>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleTestWebhook}
+              disabled={isTestingWebhook || !session.streamCallCid}
+            >
+              {isTestingWebhook ? (
+                <LoaderIcon className="mr-2 size-4 animate-spin" />
+              ) : null}
+              {isTestingWebhook ? "Testing webhook..." : "Test webhook"}
+            </Button>
           </div>
 
           <div className="mt-5 space-y-4">
             {joinError ? (
               <div className="rounded-2xl bg-destructive/5 p-4 text-sm text-destructive">
                 {joinError}
+              </div>
+            ) : null}
+            {webhookTestMessage ? (
+              <div className="rounded-2xl border border-border bg-muted/60 p-4 text-sm text-muted-foreground">
+                {webhookTestMessage}
               </div>
             ) : null}
 
@@ -603,10 +671,6 @@ function SessionRoute() {
                         />
                       ) : stage === "ended" ? (
                         <CallEnded
-                          onRejoin={() => {
-                            setJoinError(null);
-                            setStage("lobby");
-                          }}
                           session={session}
                         />
                       ) : (

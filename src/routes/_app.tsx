@@ -47,7 +47,7 @@ function AppLayout() {
                   </h1>
                 </div>
               </div>
-              <SignOutButton redirectUrl="/login">
+              <SignOutButton redirectUrl="/signin">
                 <Button type="button" variant="outline">
                   Sign out
                 </Button>

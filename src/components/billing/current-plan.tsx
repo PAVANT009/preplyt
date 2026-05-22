@@ -1,3 +1,5 @@
+import { useQuery } from "convex/react";
+import { api } from "convex/_generated/api";
 import { Button } from "../ui/button";
 
 function ActivePill() {
@@ -14,12 +16,15 @@ type CurrentPlanProps = {
 };
 
 export const CurrentPlan = ({ onAddNewCard }: CurrentPlanProps) => {
+  const data = useQuery(api.billing.getDashboard, {});
+  const currentPlan = data?.summary?.currentPlan;
+
   return (
     <div>
       <div>
         <div className="flex flex-row gap-3 items-center mb-2">
           <p className="font-semibold text-2xl">Billing</p>
-          <ActivePill />
+          {currentPlan && <ActivePill />}
         </div>
         <p>
           Information about your current plan and your next billig period.{" "}
@@ -31,23 +36,19 @@ export const CurrentPlan = ({ onAddNewCard }: CurrentPlanProps) => {
       <div className="mx-2 my-3 bg-card/50 rounded-2xl px-8 py-5 border border-border flex flex-row items-center justify-between [&>div>p:first-child]:font-semibold  [&>div>p:first-child]:text-sm [&>div>p:first-child]:text-gray-300   [&>div>p:first-child]:mb-4 [&>div>p:nth-child(2)]:font-bold ">
         <div>
           <p>your plan</p>
-          <p>Team Premium</p>
+          <p>{currentPlan?.name ?? "No Plan"}</p>
         </div>
         <div>
           <p>Total amount</p>
-          <p>120.00</p>
+          <p>{currentPlan?.amount ?? "—"}</p>
         </div>
         <div>
-          <p>Cycle</p>
-          <p>Monthly</p>
+          <p>Credits</p>
+          <p>{currentPlan?.credits ?? "—"}</p>
         </div>
         <div>
           <p>Next billing date</p>
-          <p>Mon, 19 jan 2027</p>
-        </div>
-        <div>
-          <p>Members</p>
-          <p>12 members</p>
+          <p>{currentPlan?.nextBillingDate ?? "—"}</p>
         </div>
         <Button type="button" onClick={onAddNewCard}>
           Edit plan

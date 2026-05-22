@@ -1,3 +1,5 @@
+import { useQuery } from "convex/react";
+import { api } from "convex/_generated/api";
 import type { ColumnDef } from "@tanstack/react-table";
 import { ArrowUpDown, Download } from "lucide-react";
 
@@ -5,6 +7,7 @@ import { DataTable } from "../data-table";
 import { Button } from "../ui/button";
 
 type Invoice = {
+  _id: string;
   invoiceId: string;
   dateSent: string;
   amount: string;
@@ -93,30 +96,6 @@ function downloadInvoicePdf(invoice: Invoice) {
 
   window.setTimeout(() => URL.revokeObjectURL(url), 0);
 }
-
-const invoices: Invoice[] = [
-  {
-    invoiceId: "INV-1001",
-    dateSent: "Mon, 19 Jan 2027",
-    amount: "Rs. 1.00",
-    plan: "Starter",
-    status: "Paid",
-  },
-  {
-    invoiceId: "INV-1002",
-    dateSent: "Wed, 14 Feb 2027",
-    amount: "Rs. 2.00",
-    plan: "Growth",
-    status: "Pending",
-  },
-  {
-    invoiceId: "INV-1003",
-    dateSent: "Thu, 04 Apr 2027",
-    amount: "Rs. 3.00",
-    plan: "Team",
-    status: "Failed",
-  },
-];
 
 function statusBadgeClass(status: Invoice["status"]) {
   if (status === "Paid") {
@@ -243,6 +222,22 @@ const invoiceColumns: ColumnDef<Invoice>[] = [
 ];
 
 export default function Invoices() {
+  const data = useQuery(api.billing.getDashboard, {});
+  
+  const invoices: Invoice[] = (data?.payments || []).map((payment: any) => ({
+    _id: payment._id,
+    invoiceId: payment.receipt,
+    dateSent: new Date(payment.paidAt || payment._creationTime).toLocaleDateString("en-US", { 
+      weekday: "short", 
+      year: "numeric", 
+      month: "short", 
+      day: "numeric" 
+    }),
+    amount: `Rs. ${(payment.amountPaise / 100).toFixed(2)}`,
+    plan: payment.planName,
+    status: payment.status === "paid" ? "Paid" : payment.status === "pending" ? "Pending" : "Failed",
+  }));
+
   return (
     <div className="flex flex-col px-0">
       <div className="flex">
@@ -276,7 +271,7 @@ export default function Invoices() {
           data={invoices}
           initialSorting={[{ id: "invoiceId", desc: false }]}
           emptyMessage="No invoices found."
-          getRowId={(row) => row.invoiceId}
+          getRowId={(row) => row._id}
         />
       </section>
     </div>

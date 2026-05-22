@@ -15,6 +15,8 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as StreamWebhookRouteImport } from './routes/stream.webhook'
 import { Route as ApiInngestRouteImport } from './routes/api.inngest'
+import { Route as ApiWebhookRouteImport } from './routes/api.webhook'
+import { Route as ApiWebhookTestRouteImport } from './routes/api.webhook.test'
 import { Route as AppTimetableRouteImport } from './routes/_app.timetable'
 import { Route as AppSettingsRouteImport } from './routes/_app.settings'
 import { Route as AppBillingRouteImport } from './routes/_app.billing'
@@ -50,6 +52,16 @@ const StreamWebhookRoute = StreamWebhookRouteImport.update({
 const ApiInngestRoute = ApiInngestRouteImport.update({
   id: '/api/inngest',
   path: '/api/inngest',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiWebhookRoute = ApiWebhookRouteImport.update({
+  id: '/api/webhook',
+  path: '/api/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiWebhookTestRoute = ApiWebhookTestRouteImport.update({
+  id: '/api/webhook/test',
+  path: '/api/webhook/test',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppTimetableRoute = AppTimetableRouteImport.update({
@@ -99,6 +111,8 @@ export interface FileRoutesByFullPath {
   '/settings': typeof AppSettingsRoute
   '/timetable': typeof AppTimetableRoute
   '/api/inngest': typeof ApiInngestRoute
+  '/api/webhook': typeof ApiWebhookRoute
+  '/api/webhook/test': typeof ApiWebhookTestRoute
   '/stream/webhook': typeof StreamWebhookRoute
   '/dashboard/create-interview': typeof AppDashboardCreateInterviewRoute
   '/session/$id': typeof AppSessionIdRoute
@@ -112,6 +126,8 @@ export interface FileRoutesByTo {
   '/settings': typeof AppSettingsRoute
   '/timetable': typeof AppTimetableRoute
   '/api/inngest': typeof ApiInngestRoute
+  '/api/webhook': typeof ApiWebhookRoute
+  '/api/webhook/test': typeof ApiWebhookTestRoute
   '/stream/webhook': typeof StreamWebhookRoute
   '/': typeof AppIndexRoute
   '/dashboard/create-interview': typeof AppDashboardCreateInterviewRoute
@@ -128,6 +144,8 @@ export interface FileRoutesById {
   '/_app/settings': typeof AppSettingsRoute
   '/_app/timetable': typeof AppTimetableRoute
   '/api/inngest': typeof ApiInngestRoute
+  '/api/webhook': typeof ApiWebhookRoute
+  '/api/webhook/test': typeof ApiWebhookTestRoute
   '/stream/webhook': typeof StreamWebhookRoute
   '/_app/': typeof AppIndexRoute
   '/_app/dashboard/create-interview': typeof AppDashboardCreateInterviewRoute
@@ -145,6 +163,8 @@ export interface FileRouteTypes {
     | '/settings'
     | '/timetable'
     | '/api/inngest'
+    | '/api/webhook'
+    | '/api/webhook/test'
     | '/stream/webhook'
     | '/dashboard/create-interview'
     | '/session/$id'
@@ -158,6 +178,8 @@ export interface FileRouteTypes {
     | '/settings'
     | '/timetable'
     | '/api/inngest'
+    | '/api/webhook'
+    | '/api/webhook/test'
     | '/stream/webhook'
     | '/'
     | '/dashboard/create-interview'
@@ -173,6 +195,8 @@ export interface FileRouteTypes {
     | '/_app/settings'
     | '/_app/timetable'
     | '/api/inngest'
+    | '/api/webhook'
+    | '/api/webhook/test'
     | '/stream/webhook'
     | '/_app/'
     | '/_app/dashboard/create-interview'
@@ -184,6 +208,8 @@ export interface RootRouteChildren {
   SigninRoute: typeof SigninRoute
   SignupRoute: typeof SignupRoute
   ApiInngestRoute: typeof ApiInngestRoute
+  ApiWebhookRoute: typeof ApiWebhookRoute
+  ApiWebhookTestRoute: typeof ApiWebhookTestRoute
   StreamWebhookRoute: typeof StreamWebhookRoute
 }
 
@@ -229,6 +255,20 @@ declare module '@tanstack/react-router' {
       path: '/api/inngest'
       fullPath: '/api/inngest'
       preLoaderRoute: typeof ApiInngestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/webhook': {
+      id: '/api/webhook'
+      path: '/api/webhook'
+      fullPath: '/api/webhook'
+      preLoaderRoute: typeof ApiWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/webhook/test': {
+      id: '/api/webhook/test'
+      path: '/api/webhook/test'
+      fullPath: '/api/webhook/test'
+      preLoaderRoute: typeof ApiWebhookTestRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/timetable': {
@@ -312,6 +352,8 @@ const rootRouteChildren: RootRouteChildren = {
   SigninRoute: SigninRoute,
   SignupRoute: SignupRoute,
   ApiInngestRoute: ApiInngestRoute,
+  ApiWebhookRoute: ApiWebhookRoute,
+  ApiWebhookTestRoute: ApiWebhookTestRoute,
   StreamWebhookRoute: StreamWebhookRoute,
 }
 export const routeTree = rootRouteImport

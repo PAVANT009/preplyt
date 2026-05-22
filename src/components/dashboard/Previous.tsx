@@ -1,33 +1,40 @@
-import { useMemo } from "react"
-import { useQuery } from "convex/react"
-import { useNavigate } from "@tanstack/react-router"
-import { CalendarDays, Clock, Copy, ListChecks, MoveRight, Plus } from "lucide-react"
+import { useMemo } from "react";
+import { useQuery } from "convex/react";
+import { useNavigate } from "@tanstack/react-router";
+import {
+  CalendarDays,
+  Clock,
+  Copy,
+  ListChecks,
+  MoveRight,
+  Plus,
+} from "lucide-react";
 
-import { api } from "convex/_generated/api"
-import type { Doc } from "convex/_generated/dataModel"
+import { api } from "convex/_generated/api";
+import type { Doc } from "convex/_generated/dataModel";
 
-import profile from "/logo192.png?url"
+import profile from "/logo192.png?url";
 
-type SessionDoc = Doc<"sessions">
+type SessionDoc = Doc<"sessions">;
 
 function formatRelativeTime(createdTime: number) {
-  const deltaMs = Date.now() - createdTime
-  const deltaDays = Math.floor(deltaMs / (1000 * 60 * 60 * 24))
+  const deltaMs = Date.now() - createdTime;
+  const deltaDays = Math.floor(deltaMs / (1000 * 60 * 60 * 24));
 
   if (deltaDays <= 0) {
-    const deltaHours = Math.floor(deltaMs / (1000 * 60 * 60))
+    const deltaHours = Math.floor(deltaMs / (1000 * 60 * 60));
     if (deltaHours <= 0) {
-      const deltaMinutes = Math.floor(deltaMs / (1000 * 60))
-      return `${Math.max(deltaMinutes, 1)}m ago`
+      const deltaMinutes = Math.floor(deltaMs / (1000 * 60));
+      return `${Math.max(deltaMinutes, 1)}m ago`;
     }
-    return `${deltaHours}h ago`
+    return `${deltaHours}h ago`;
   }
 
   if (deltaDays === 1) {
-    return "1 day ago"
+    return "1 day ago";
   }
 
-  return `${deltaDays} days ago`
+  return `${deltaDays} days ago`;
 }
 
 function formatDate(createdTime: number) {
@@ -35,48 +42,47 @@ function formatDate(createdTime: number) {
     day: "2-digit",
     month: "short",
     year: "numeric",
-  }).format(createdTime)
+  }).format(createdTime);
 }
 
 function formatDuration(session: SessionDoc) {
-  const text = session.streamTranscriptText?.trim()
+  const text = session.streamTranscriptText?.trim();
   if (!text) {
-    return "Pending"
+    return "Pending";
   }
 
-  const minutes = Math.max(1, Math.round(text.split(/\s+/).length / 70))
-  return `${minutes}m`
+  const minutes = Math.max(1, Math.round(text.split(/\s+/).length / 70));
+  return `${minutes}m`;
 }
 
 function formatQuestions(session: SessionDoc) {
-  const text = session.streamTranscriptText?.trim()
+  const text = session.streamTranscriptText?.trim();
   if (!text) {
-    return 0
+    return 0;
   }
 
   return text
     .split(/\r?\n/)
     .map((line) => line.trim())
-    .filter(Boolean)
-    .length
+    .filter(Boolean).length;
 }
 
 function transcriptPreview(session: SessionDoc) {
-  const transcript = session.streamTranscriptText?.trim()
+  const transcript = session.streamTranscriptText?.trim();
   if (transcript) {
     return transcript
       .split(/\r?\n/)
       .map((line) => line.trim())
       .filter(Boolean)
       .slice(0, 2)
-      .join(" ")
+      .join(" ");
   }
 
   if (session.streamTranscriptStatus === "ready") {
-    return "Transcript ready. Open the session to read the full conversation."
+    return "Transcript ready. Open the session to read the full conversation.";
   }
 
-  return "Transcript pending. The AI conversation will appear here once Stream finishes processing."
+  return "Transcript pending. The AI conversation will appear here once Stream finishes processing.";
 }
 
 const statusStyles: Record<string, string> = {
@@ -86,15 +92,15 @@ const statusStyles: Record<string, string> = {
   failed: "bg-rose-500/10 text-rose-700 dark:text-rose-300",
   ready: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
   recording: "bg-sky-500/10 text-sky-700 dark:text-sky-300",
-}
+};
 
 export default function Previous() {
-  const navigate = useNavigate()
-  const sessions = useQuery(api.tasks.get)
+  const navigate = useNavigate();
+  const sessions = useQuery(api.tasks.get);
 
   const cards = useMemo(() => {
     return (sessions ?? []).map((session) => {
-      const createdAt = session._creationTime
+      const createdAt = session._creationTime;
       return {
         id: session._id,
         title: session.sessionName,
@@ -104,9 +110,9 @@ export default function Previous() {
         questions: formatQuestions(session),
         preview: transcriptPreview(session),
         status: session.streamTranscriptStatus || session.status || "pending",
-      }
-    })
-  }, [sessions])
+      };
+    });
+  }, [sessions]);
 
   return (
     <section className="mt-3">
@@ -120,17 +126,17 @@ export default function Previous() {
           </p>
         </div>
 
-        <button className="inline-flex items-center justify-center gap-1 rounded-md border border-border bg-foreground px-3 py-2 text-sm font-semibold text-background shadow-sm transition hover:opacity-90">
-          <Plus className="size-4" />
-          Create New Session
-        </button>
+        {/* <button className="inline-flex items-center justify-center gap-1 rounded-md border border-border bg-foreground px-3 py-2 text-sm font-semibold text-background shadow-sm transition hover:opacity-90"> */}
+        {/*   <Plus className="size-4" /> */}
+        {/*   Create New Session */}
+        {/* </button> */}
       </div>
 
       <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {cards.map((session) => (
           <article
             key={session.id}
-            className="group rounded-3xl border border-border bg-card/85 p-4 shadow-sm backdrop-blur-sm transition duration-300 hover:-translate-y-0.5 hover:shadow-md"
+            className="group rounded-2xl border border-border bg-card/85 p-4 shadow-sm backdrop-blur-sm hover:shadow-md"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex min-w-0 items-start gap-3">
@@ -170,7 +176,9 @@ export default function Previous() {
                   <Clock className="size-4" />
                   Duration
                 </p>
-                <p className="mt-1 text-sm font-semibold text-card-foreground">{session.duration}</p>
+                <p className="mt-1 text-sm font-semibold text-card-foreground">
+                  {session.duration}
+                </p>
               </div>
 
               <div className="rounded-2xl border border-border bg-muted/40 px-3 py-2.5">
@@ -178,7 +186,9 @@ export default function Previous() {
                   <ListChecks className="size-4" />
                   Questions
                 </p>
-                <p className="mt-1 text-sm font-semibold text-card-foreground">{session.questions}</p>
+                <p className="mt-1 text-sm font-semibold text-card-foreground">
+                  {session.questions}
+                </p>
               </div>
             </div>
 
@@ -218,5 +228,5 @@ export default function Previous() {
         ))}
       </div>
     </section>
-  )
+  );
 }

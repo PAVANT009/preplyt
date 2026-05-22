@@ -87,29 +87,29 @@ export const SidebarMain = () => {
 
         <SidebarSeparator />
 
-        <SidebarGroup>
-          <SidebarGroupLabel>Recent</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu className="gap-2">
-              <SidebarNavItem
-                href="#previous"
-                label="Recent sessions"
-                tooltip="Recent sessions"
-                icon={<CalendarDays />}
-              />
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+        {/* <SidebarGroup> */}
+        {/*   <SidebarGroupLabel>Recent</SidebarGroupLabel> */}
+        {/*   <SidebarGroupContent> */}
+        {/*     <SidebarMenu className="gap-2"> */}
+        {/*       <SidebarNavItem */}
+        {/*         href="#previous" */}
+        {/*         label="Recent sessions" */}
+        {/*         tooltip="Recent sessions" */}
+        {/*         icon={<CalendarDays />} */}
+        {/*       /> */}
+        {/*     </SidebarMenu> */}
+        {/*   </SidebarGroupContent> */}
+        {/* </SidebarGroup> */}
       </SidebarContent>
 
       <SidebarFooter className="p-4 group-data-[state=collapsed]:hidden">
         <div className="rounded-2xl border border-sidebar-border bg-gradient-to-br from-primary/10 to-sidebar-accent/50 p-2 py-4">
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-2">
             <div className="grid size-10 place-items-center rounded-lg bg-primary/20 text-primary">
               <User className="size-5" />
             </div>
             <p className="text-sm font-semibold text-sidebar-foreground">
-              tejap9316@gmail.com
+              tejap9316
             </p>
           </div>
         </div>

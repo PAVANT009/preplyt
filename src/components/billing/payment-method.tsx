@@ -103,14 +103,14 @@ const paymentMethods: PaymentMethod[] = [
     ending: "4242",
     status: "Active",
     dateExpired: "Mon, 19 Jan 2027",
-    defaultStatus: "Working",
+    defaultStatus: "Not Working",
   },
   {
     method: "Mastercard",
     ending: "8118",
     status: "Expired",
     dateExpired: "Thu, 04 Apr 2024",
-    defaultStatus: "Working",
+    defaultStatus: "Not Working",
   },
   {
     method: "Amex",
@@ -124,7 +124,7 @@ const paymentMethods: PaymentMethod[] = [
     ending: "90909",
     status: "Active",
     dateExpired: "Sun, 22 Oct 2026",
-    defaultStatus: "Not Working",
+    defaultStatus: "Working",
   },
 ];
 
